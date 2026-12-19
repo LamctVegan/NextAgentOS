@@ -13,11 +13,10 @@ import { avatarMarks, type AvatarKind } from "@/lib/avatar-marks";
 import { CHROME_EYES, CHROME_GRADIENT, MAUS_COLORS, type MausColor, type MausMotion, type MausState } from "@/lib/mascot";
 import { CursorAvatar, type CursorAvatarHandle } from "./CursorAvatar";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotFaceInk, type BotAvatarCrop, type MascotFaceColor } from "../../shared/bot-avatar";
-const CR7_DEFAULT_AVATAR_URL = "/app-icon-192.png";
-/** NextAgentOS: logo CR7 nhuộm theo màu bot (public/cr7/<màu>.png); bot chính (chrome) giữ logo gốc. */
-const CR7_COLORED = new Set(["green", "blue", "red", "orange", "purple", "cyan", "pink", "yellow", "teal", "coral", "silver"]);
-function cr7AvatarUrl(color?: string | null): string {
-  return color && CR7_COLORED.has(color) ? `/cr7/${color}.png` : CR7_DEFAULT_AVATAR_URL;
+const DEFAULT_LOGO_URL = "/app-icon-192.png";
+const LOGO_COLORS = new Set(["green", "blue", "red", "orange", "purple", "cyan", "pink", "yellow", "teal", "coral", "silver"]);
+function logoAvatarUrl(color?: string | null): string {
+  return color && LOGO_COLORS.has(color) ? `/bot-logo/${color}.png` : DEFAULT_LOGO_URL;
 }
 import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
 import { isCarvedBody, type BotBodyId } from "../../shared/bot-body";
@@ -262,9 +261,8 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   const baseProfile = botAvatarProfile(bot);
   const useColorFist = !baseProfile.avatarUrl && !bot.avatarCrop && !bot.mascotFaceColor;
   const profile = useColorFist
-    ? { avatarCrop: "circle" as const, avatarUrl: cr7AvatarUrl(bot.color) }
+    ? { avatarCrop: "circle" as const, avatarUrl: logoAvatarUrl(bot.color) }
     : baseProfile;
-  // NextAgentOS: bot chưa có ảnh riêng thì hiện logo CR7 theo màu bot (thay nắm đấm màu của NextAgentOS).
   const festival = useFestivalDress();
   const [imageFailed, setImageFailed] = useState(false);
 
