@@ -192,7 +192,8 @@ win:
   # and new in publisherName) or you strand already-installed users.
 
 nsis:
-  oneClick: true
+  oneClick: false
+  allowToChangeInstallationDirectory: true
   perMachine: false
   shortcutName: NextAgentOS
   artifactName: NextAgentOS-${version}-setup.${ext}
