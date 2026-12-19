@@ -20,7 +20,7 @@ export function lookForGrokBot(): Promise<GrokLook> {
   );
 }
 
-/** The AgentCR7 bot in Grok Bot: it sends each Bot's setup to the link below. */
+/** The NextAgentOS bot in Grok Bot: it sends each Bot's setup to the link below. */
 export const MAUSBOT_GROK_TEMPLATE_URL = "https://x.ai/bot/3i4Tvjckmdk05UwntFeNo";
 
 /** The link Grok Bot sends Bots to, when this app can make one, and what arrived through it. */

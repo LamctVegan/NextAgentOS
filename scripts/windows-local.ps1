@@ -11,8 +11,8 @@ $DataDir = if ($env:OMB_DATA_DIR) { $env:OMB_DATA_DIR } else { Join-Path $HOME "
 $LogsDir = Join-Path $DataDir "logs"
 $OutLog = Join-Path $LogsDir "agentcr7-web.out.log"
 $ErrLog = Join-Path $LogsDir "agentcr7-web.err.log"
-$StartupVbs = Join-Path ([Environment]::GetFolderPath("Startup")) "AgentCR7.vbs"
-$DesktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "AgentCR7.lnk"
+$StartupVbs = Join-Path ([Environment]::GetFolderPath("Startup")) "NextAgentOS.vbs"
+$DesktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "NextAgentOS.lnk"
 $LauncherVbs = Join-Path $RepoRoot "scripts\launch-agentcr7.vbs"
 
 function Resolve-Node24 {
@@ -38,7 +38,7 @@ function Get-ServerHealth {
   }
 }
 
-function Stop-AgentCR7Server {
+function Stop-NextAgentOSServer {
   $conns = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
   foreach ($conn in $conns) {
     if ($conn.OwningProcess -gt 4) {
@@ -60,7 +60,7 @@ function Stop-AgentCR7Server {
   }
 }
 
-function Open-AgentCR7Browser([string]$NodeExe, [string]$CliJs) {
+function Open-NextAgentOSBrowser([string]$NodeExe, [string]$CliJs) {
   $url = "http://127.0.0.1:$Port/"
   try {
     $pairOut = (& $NodeExe $CliJs pair --port $Port --label "Windows PC" 2>$null) -join "`n"
@@ -74,7 +74,7 @@ function Open-AgentCR7Browser([string]$NodeExe, [string]$CliJs) {
   Start-Process "explorer.exe" -ArgumentList $url | Out-Null
 }
 
-function Start-AgentCR7Server {
+function Start-NextAgentOSServer {
   $nodeExe = Resolve-Node24
   $nodeDir = Split-Path -Parent $nodeExe
   $env:PATH = "$nodeDir;$env:PATH"
@@ -87,12 +87,12 @@ function Start-AgentCR7Server {
 
   $health = Get-ServerHealth
   if ($health -and $health.static -eq $true) {
-    if (-not $NoBrowser) { Open-AgentCR7Browser -NodeExe $nodeExe -CliJs $cliJs }
-    Write-Output "AgentCR7 is running at http://127.0.0.1:$Port/"
+    if (-not $NoBrowser) { Open-NextAgentOSBrowser -NodeExe $nodeExe -CliJs $cliJs }
+    Write-Output "NextAgentOS is running at http://127.0.0.1:$Port/"
     return
   }
   if ($health) {
-    Stop-AgentCR7Server
+    Stop-NextAgentOSServer
   }
 
   New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
@@ -123,31 +123,31 @@ function Start-AgentCR7Server {
     Start-Sleep -Milliseconds 250
   }
   if (-not $ready) {
-    throw "AgentCR7 did not become ready on port $Port. Check logs at $ErrLog"
+    throw "NextAgentOS did not become ready on port $Port. Check logs at $ErrLog"
   }
 
   if (-not $NoBrowser) {
-    Open-AgentCR7Browser -NodeExe $nodeExe -CliJs $cliJs
+    Open-NextAgentOSBrowser -NodeExe $nodeExe -CliJs $cliJs
   }
-  Write-Output "AgentCR7 started in background at http://127.0.0.1:$Port/"
+  Write-Output "NextAgentOS started in background at http://127.0.0.1:$Port/"
 }
 
 switch ($Action) {
   "start" {
-    Start-AgentCR7Server
+    Start-NextAgentOSServer
   }
   "stop" {
-    Stop-AgentCR7Server
-    Write-Output "AgentCR7 stopped."
+    Stop-NextAgentOSServer
+    Write-Output "NextAgentOS stopped."
   }
   "restart" {
-    Stop-AgentCR7Server
-    Start-AgentCR7Server
+    Stop-NextAgentOSServer
+    Start-NextAgentOSServer
   }
   "pair" {
     $nodeExe = Resolve-Node24
     $cliJs = Join-Path $RepoRoot "dist-server\openmausbot.js"
-    Open-AgentCR7Browser -NodeExe $nodeExe -CliJs $cliJs
+    Open-NextAgentOSBrowser -NodeExe $nodeExe -CliJs $cliJs
   }
   "status" {
     $h = Get-ServerHealth
@@ -174,7 +174,7 @@ switch ($Action) {
     $sc.TargetPath = "wscript.exe"
     $sc.Arguments = """$LauncherVbs"""
     $sc.WorkingDirectory = $RepoRoot
-    $sc.Description = "Mo AgentCR7 (Chay ngam Web UI)"
+    $sc.Description = "Mo NextAgentOS (Chay ngam Web UI)"
     $ico = Join-Path $RepoRoot "build\icon.ico"
     if (Test-Path $ico) { $sc.IconLocation = $ico }
     $sc.Save()

@@ -7,7 +7,7 @@ tagline: Find and explain the signal.
 summary: A complete two-bot signal workflow.
 category: Research
 author:
-  name: AgentCR7
+  name: NextAgentOS
 license: MIT
 outcomes:
   - Produce a concise signal brief.
@@ -90,7 +90,7 @@ skills:
 
 Find and explain the signal.
 
-> **Give this file to your Chief of Staff.** It is the complete team blueprint. Any agent system can run it; AgentCR7 can also install it directly.
+> **Give this file to your Chief of Staff.** It is the complete team blueprint. Any agent system can run it; NextAgentOS can also install it directly.
 
 ## Activation
 

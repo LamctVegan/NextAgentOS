@@ -202,7 +202,7 @@ export function populateOfficeWorldGroup<T extends OfficeBotInput>(opts: {
   fill.position.set(-14, 10, -10);
   worldGroup.add(fill);
 
-  // AgentCR7: sân bóng thay cho văn phòng cũ (xem virtual-office-pitch.ts).
+  // NextAgentOS: sân bóng thay cho văn phòng cũ (xem virtual-office-pitch.ts).
   const { floor, meetingTable } = plan;
   worldGroup.add(buildPitch(floor, meetingTable, isNight));
   worldGroup.add(buildStands(floor, isNight));
@@ -374,7 +374,7 @@ export function populateOfficeWorldGroup<T extends OfficeBotInput>(opts: {
     station.userData.botId = desk.bot.id;
     worldGroup.add(station);
 
-    // AgentCR7: không còn bàn ghế. Mỗi bot là một cầu thủ đứng trên sân, bên cạnh có
+    // NextAgentOS: không còn bàn ghế. Mỗi bot là một cầu thủ đứng trên sân, bên cạnh có
     // bảng chiến thuật (màn hình việc đang làm) trên cột, dưới chân có quả bóng riêng.
     const botMat = getBotMat(desk.bodyHex, desk.bot.color);
 
@@ -733,7 +733,7 @@ export function rebuildDynamicConnectionsGroup<T extends OfficeBotInput>(
     dynamicGroup.add(new THREE.Line(lineGeo, lineMat));
 
     if (handoff.state === "running" || handoff.state === "queued") {
-      // AgentCR7: việc chuyển giữa các bot là quả bóng bay theo đường chuyền.
+      // NextAgentOS: việc chuyển giữa các bot là quả bóng bay theo đường chuyền.
       for (let copy = 0; copy < 2; copy++) {
         const orb = createFootball(0.12);
         dynamicGroup.add(orb);

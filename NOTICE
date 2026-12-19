@@ -130,3 +130,8 @@ AgentCR7 is a modified version of OpenMausBot, distributed by Dzungdaika
 (https://github.com/Dzungdaika/AgentCR7). Files were changed from 2026 onward:
 branding, removal of the original author's cloud account, sales, analytics and
 error-report services, and self-update from the AgentCR7 releases.
+
+NextAgentOS
+NextAgentOS is a modified version of AgentCR7, distributed by LamctVegan
+(https://github.com/LamctVegan/NextAgentOS). Files were changed from 2026 onward:
+naming, an aellm image connection and the update source.

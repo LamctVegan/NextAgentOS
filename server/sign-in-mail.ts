@@ -1,4 +1,4 @@
-// Email sign-in codes sent through the server's own mail server (OMB_SIGNIN_SMTP_URL) instead of the AgentCR7 account
+// Email sign-in codes sent through the server's own mail server (OMB_SIGNIN_SMTP_URL) instead of the NextAgentOS account
 // service. A code is 8 digits, works once for ten minutes and for five tries, and only its hash is kept, in memory.
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 
@@ -77,8 +77,8 @@ export function createSignInMail(options: { url: string; from?: string; now?: ()
       pending.set(email, { hash: digest(code), sentAt: now(), tries: 0 });
       try {
         await (await transport).sendMail({
-          from: sender, to: email, subject: target ? `Mã đăng nhập AgentCR7 cho ${target}` : "Mã đăng nhập AgentCR7 của bạn",
-          text: `Mã xác thực để đăng nhập vào ${target ?? "AgentCR7"} của bạn là:\n\n    ${code.slice(0, 4)} ${code.slice(4)}\n\nMã có hiệu lực một lần trong vòng 10 phút tới.\n`
+          from: sender, to: email, subject: target ? `Mã đăng nhập NextAgentOS cho ${target}` : "Mã đăng nhập NextAgentOS của bạn",
+          text: `Mã xác thực để đăng nhập vào ${target ?? "NextAgentOS"} của bạn là:\n\n    ${code.slice(0, 4)} ${code.slice(4)}\n\nMã có hiệu lực một lần trong vòng 10 phút tới.\n`
             + "Nếu bạn không yêu cầu đăng nhập, vui lòng bỏ qua email này: không ai có thể truy cập nếu không có mã này.\n",
         });
       } catch (error) {

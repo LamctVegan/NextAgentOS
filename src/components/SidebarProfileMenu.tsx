@@ -627,7 +627,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     onFeedback: () => void openExternalLink(FEEDBACK_URL),
     onWhatsNew: () => void openExternalLink(RELEASES_URL),
     announcements: { unread: news.unread, active: state.activeView === "announcements", onSelect: () => dispatch({ type: "showAnnouncements" }) },
-    // Every Sign out asks first: "Sign out of AgentCR7?" and what keeps running.
+    // Every Sign out asks first: "Sign out of NextAgentOS?" and what keeps running.
     signOut: accounts.view?.active ? null
       : !desktop && session?.kind === "session" ? () => setSigningOut("browser")
       : desktop && !remote && window.ogb?.cloudAccount && summary.signedIn ? () => setSigningOut("desktop")
@@ -691,7 +691,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[14px] font-medium leading-5 text-ink">{name}</span>
-              <span className="truncate font-mono text-[11px] leading-4 text-ink-tertiary" title={`AgentCR7 v${appVersion()}`}>
+              <span className="truncate font-mono text-[11px] leading-4 text-ink-tertiary" title={`NextAgentOS v${appVersion()}`}>
                 v{appVersion()}
               </span>
               <AccountMoveStatus kind={move.kind} place={move.place} />

@@ -1,4 +1,4 @@
-// AgentCR7: this feature is turned off for good (DEVS_OFF / ANALYTICS_OFF), so its tests are skipped on purpose; server/devs-off.test.ts checks that it stays off.
+// NextAgentOS: this feature is turned off for good (DEVS_OFF / ANALYTICS_OFF), so its tests are skipped on purpose; server/devs-off.test.ts checks that it stays off.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { analyticsEnabled, initAnalytics, optAction, setAnalyticsEnabled } from "./analytics";

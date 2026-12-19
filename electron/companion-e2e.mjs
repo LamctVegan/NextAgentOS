@@ -12,7 +12,7 @@ export function deviceCounts(state) {
   return { e2e: Math.min(e2e, 100), legacy: Math.min(devices.length - e2e, 100) };
 }
 
-/** The relay is needed while the companion runs, the person has Anywhere, through AgentCR7 on, and a phone could use it:
+/** The relay is needed while the companion runs, the person has Anywhere, through NextAgentOS on, and a phone could use it:
  * one not restricted to Wi-Fi and Tailscale, or a pairing window. Null when that can't be told. */
 export function relayNeed(state) {
   if (!state || typeof state !== "object") return null;

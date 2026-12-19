@@ -4,7 +4,7 @@ import {
   AGENTCR7_SUPABASE_URL,
   AGENTCR7_WEB_ORIGIN,
   agentcr7CloudTarget,
-  createAgentCR7CloudAccountClient,
+  createNextAgentOSCloudAccountClient,
 } from "./agentcr7-cloud-account.mjs";
 import { createCloudAccounts } from "./cloud-accounts.mjs";
 
@@ -73,7 +73,7 @@ describe("agentcr7-cloud-account", () => {
             {
               id: "srv_uuid_999",
               plan_code: "pro",
-              name: "AgentCR7 Pro VPS",
+              name: "NextAgentOS Pro VPS",
               subdomain: "vip-cloud",
               domain: "vip-cloud.agentcr7.invalid",
               origin: "https://vip-cloud.agentcr7.invalid",
@@ -110,7 +110,7 @@ describe("agentcr7-cloud-account", () => {
       throw new Error(`Unexpected URL: ${href}`);
     };
 
-    const client = createAgentCR7CloudAccountClient({ accountOff: false,
+    const client = createNextAgentOSCloudAccountClient({ accountOff: false,
       store,
       openBrowser: async url => {
         openedUrls.push(url);
@@ -139,7 +139,7 @@ describe("agentcr7-cloud-account", () => {
     assert.equal(good.state.machine?.origin, "https://vip-cloud.agentcr7.invalid");
     assert.equal(good.state.machine?.moves, undefined);
     assert.equal(good.state.agentcr7Servers?.length, 1);
-    assert.equal(good.state.agentcr7Servers?.[0]?.name, "AgentCR7 Pro VPS");
+    assert.equal(good.state.agentcr7Servers?.[0]?.name, "NextAgentOS Pro VPS");
 
     const grant = await client.pairHome("srv_uuid_999");
     assert.equal(grant.origin, "https://vip-cloud.agentcr7.invalid");
@@ -158,7 +158,7 @@ describe("agentcr7-cloud-account", () => {
     const saved = createMemoryStore();
 
     const makeMockClient = ({ store, onState }) =>
-      createAgentCR7CloudAccountClient({ accountOff: false,
+      createNextAgentOSCloudAccountClient({ accountOff: false,
         store,
         openBrowser: async () => {},
         onState,
@@ -212,11 +212,11 @@ describe("agentcr7-cloud-account", () => {
   });
 });
 
-// AgentCR7 (cắt Bigman): bản dựng thật không bao giờ được gửi lệnh nào tới máy chủ tài khoản hay Supabase của Bigman.
+// NextAgentOS (cắt Bigman): bản dựng thật không bao giờ được gửi lệnh nào tới máy chủ tài khoản hay Supabase của Bigman.
 describe("agentcr7-cloud-account: bị cắt", () => {
   it("mặc định không gọi mạng, dù đăng nhập hay làm mới", async () => {
     const calls = [];
-    const client = createAgentCR7CloudAccountClient({
+    const client = createNextAgentOSCloudAccountClient({
       store: createMemoryStore(),
       openBrowser: async () => {},
       fetch: async url => { calls.push(String(url)); return new Response("{}", { status: 200 }); },
@@ -232,7 +232,7 @@ describe("agentcr7-cloud-account: bị cắt", () => {
   });
 });
 
-// AgentCR7 (04/12/2026): ensureCloudAccount() trong main.mjs từng throw khi CLOUD_ACCOUNT_OFF, làm boot dừng
+// NextAgentOS (04/12/2026): ensureCloudAccount() trong main.mjs từng throw khi CLOUD_ACCOUNT_OFF, làm boot dừng
 // và cửa sổ chính không hiện. Test này canh để không ai thêm lại cái throw đó.
 describe("agentcr7: main.mjs không chặn khởi động vì tài khoản Cloud", () => {
   it("ensureCloudAccount không throw vì CLOUD_ACCOUNT_OFF", async () => {

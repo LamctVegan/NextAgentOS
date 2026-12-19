@@ -1,6 +1,7 @@
 // The answer is a verdict, never the key and never the vendor's body; nothing here makes an image.
 import { z } from "zod";
 
+import { AELLM_API } from "../aellm-images.ts";
 import { IMAGE_MODEL_CHOICES, IMAGE_PROVIDERS, type ImageProvider, type ImageProviderTest } from "../../shared/image-generation.ts";
 import { avatarGenerationRequestSchema, generateAvatarImage } from "../avatar-image.ts";
 import { parseBotProfilePatch } from "../bot-profile.ts";
@@ -9,11 +10,22 @@ import { customImageUrl, imageProviderKey, imageSlots, type ImageCredentials } f
 import { checkProviderKey, type ProviderKeyKind } from "../provider-key-check.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
+async function checkAellmKey(key: string, fetchImpl: typeof fetch): Promise<ImageProviderTest> {
+  try {
+    const response = await fetchImpl(`${AELLM_API}/v1/jobs/key-check`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10_000), redirect: "error" });
+    await response.body?.cancel().catch(() => undefined);
+    if (response.status === 401 || response.status === 403) return { ok: false, reason: "rejected", status: response.status };
+    return response.ok || response.status === 404 ? { ok: true, check: "authentication" } : { ok: false, reason: "unexpected", status: response.status };
+  } catch {
+    return { ok: false, reason: "unreachable" };
+  }
+}
+
 const GEMINI_OPENAI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const testSchema = z.object({ provider: z.enum(IMAGE_PROVIDERS) });
 
 /** Every openaiCompat target carries its own URL: without one, the key check would fall back to OpenRouter. */
-function keyCheckTarget(cfg: ImageCredentials, provider: ImageProvider): { provider: ProviderKeyKind; url?: string } | null {
+function keyCheckTarget(cfg: ImageCredentials, provider: Exclude<ImageProvider, "aellm">): { provider: ProviderKeyKind; url?: string } | null {
   if (provider === "gemini") return { provider: "openaiCompat", url: GEMINI_OPENAI_BASE };
   if (provider === "custom") {
     const url = customImageUrl(cfg);
@@ -37,6 +49,10 @@ async function openrouterHasModel(model: string, fetchImpl: typeof fetch): Promi
 }
 
 export async function testImageProvider(cfg: ImageCredentials, provider: ImageProvider, fetchImpl: typeof fetch = fetch): Promise<ImageProviderTest> {
+  if (provider === "aellm") {
+    const aellmKey = imageProviderKey(cfg, provider);
+    return aellmKey ? checkAellmKey(aellmKey, fetchImpl) : { ok: false, reason: "no_key" };
+  }
   const target = keyCheckTarget(cfg, provider);
   if (!target) return { ok: false, reason: "no_url" };
   const key = imageProviderKey(cfg, provider);

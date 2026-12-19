@@ -1,4 +1,4 @@
-// AgentCR7: this feature is turned off for good (DEVS_OFF / ANALYTICS_OFF), so its tests are skipped on purpose; server/devs-off.test.ts checks that it stays off.
+// NextAgentOS: this feature is turned off for good (DEVS_OFF / ANALYTICS_OFF), so its tests are skipped on purpose; server/devs-off.test.ts checks that it stays off.
 import { describe, expect, it } from "vitest";
 
 import type { DevsReportPayload } from "./devs-report.ts";

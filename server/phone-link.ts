@@ -1,4 +1,4 @@
-// Paired phones on an older AgentCR7 app that can no longer connect away from the person's Wi-Fi, because this computer's
+// Paired phones on an older NextAgentOS app that can no longer connect away from the person's Wi-Fi, because this computer's
 // secure link for older phone apps ended. Only the desktop's main process says so, over the private parent port; 0 anywhere else.
 import type { PromptPart } from "./system-prompt.ts";
 
@@ -17,9 +17,9 @@ export function applyPhoneLinkMessage(message: unknown): boolean {
 export function phoneLinkPrompt(count: number = olderPhoneApps): string {
   if (count <= 0) return "";
   const phones = count === 1 ? "1 phone paired with this computer has" : `${count} phones paired with this computer have`;
-  return ` Phone link: this computer's secure link for older AgentCR7 phone apps has ended, and ${phones} an older app that needed it, so it connects on the same Wi-Fi only.`
-    + " If the person says their phone stopped connecting away from Wi-Fi, says \"No route to your computer\" or that \"Anywhere, through AgentCR7\" doesn't work, this is why:"
-    + " they update the AgentCR7 app on that phone, then open it once on the same Wi-Fi as this computer; if that doesn't reconnect it, they pair it again in Settings → Phone & devices."
+  return ` Phone link: this computer's secure link for older NextAgentOS phone apps has ended, and ${phones} an older app that needed it, so it connects on the same Wi-Fi only.`
+    + " If the person says their phone stopped connecting away from Wi-Fi, says \"No route to your computer\" or that \"Anywhere, through NextAgentOS\" doesn't work, this is why:"
+    + " they update the NextAgentOS app on that phone, then open it once on the same Wi-Fi as this computer; if that doesn't reconnect it, they pair it again in Settings → Phone & devices."
     + " Turning routes off and on, Try reconnecting, force-quitting the app away from that Wi-Fi or checking a VPN won't help.";
 }
 

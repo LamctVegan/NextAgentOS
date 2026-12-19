@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# AgentCR7 — 1-Command VPS Setup (Ubuntu 22.04 / 24.04 & Debian 12)
+# NextAgentOS — 1-Command VPS Setup (Ubuntu 22.04 / 24.04 & Debian 12)
 # Usage:
 #   bash scripts/install-vps.sh [--domain bot.tenmien.com]
 
@@ -81,13 +81,13 @@ if ! command -v grok >/dev/null 2>&1; then
 fi
 npm install -g @anthropic-ai/claude-code @openai/codex || true
 
-# 5. Build mã nguồn AgentCR7 & cài đặt trình duyệt Chrome v2
+# 5. Build mã nguồn NextAgentOS & cài đặt trình duyệt Chrome v2
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -f "$SCRIPT_DIR/package.json" ]; then
   APP_DIR="$SCRIPT_DIR"
 fi
 cd "$APP_DIR"
-echo "--> [5/7] Đóng gói giao diện & máy chủ AgentCR7 tại $APP_DIR..."
+echo "--> [5/7] Đóng gói giao diện & máy chủ NextAgentOS tại $APP_DIR..."
 export ELECTRON_SKIP_BINARY_DOWNLOAD=1
 pnpm install --frozen-lockfile || pnpm install
 node scripts/prepare-duckdb.mjs || true
@@ -129,9 +129,9 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 
 if [ -n "$DOMAIN" ]; then
-  node dist-server/openmausbot.js service install --port "$PORT" --data-dir "$DATA_DIR" --domain "$DOMAIN" --label "AgentCR7 Cloud VPS"
+  node dist-server/openmausbot.js service install --port "$PORT" --data-dir "$DATA_DIR" --domain "$DOMAIN" --label "NextAgentOS Cloud VPS"
 else
-  node dist-server/openmausbot.js service install --port "$PORT" --data-dir "$DATA_DIR" --label "AgentCR7 Cloud VPS"
+  node dist-server/openmausbot.js service install --port "$PORT" --data-dir "$DATA_DIR" --label "NextAgentOS Cloud VPS"
 fi
 if [ -f /etc/systemd/system/openmausbot.service ]; then
   sed -i '/CapabilityBoundingSet=/d' /etc/systemd/system/openmausbot.service
@@ -140,7 +140,7 @@ if [ -f /etc/systemd/system/openmausbot.service ]; then
   systemctl restart openmausbot
 fi
 
-echo "Đang chờ máy chủ AgentCR7 khởi động..."
+echo "Đang chờ máy chủ NextAgentOS khởi động..."
 for _ in $(seq 1 40); do
   if curl -sf "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then
     break

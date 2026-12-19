@@ -33,7 +33,7 @@ export interface LimitWindowUsage {
   resetsAt: number | null;
 }
 
-/** One engine's usage limit as AgentCR7 knows it now. */
+/** One engine's usage limit as NextAgentOS knows it now. */
 export interface EngineLimit {
   /** Engine instance id. */
   engine: string;

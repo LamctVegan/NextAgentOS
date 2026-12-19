@@ -52,7 +52,7 @@ open_pair_link() {
 start_server() {
   ensure_built
   if health_ok; then
-    echo "AgentCR7 is already running at http://127.0.0.1:$PORT/ (PID $(server_pid))"
+    echo "NextAgentOS is already running at http://127.0.0.1:$PORT/ (PID $(server_pid))"
     if [ "${1:-}" = "--open" ]; then
       open_pair_link
     fi
@@ -69,7 +69,7 @@ start_server() {
 
   for _ in $(seq 1 40); do
     if health_ok; then
-      echo "AgentCR7 started at http://127.0.0.1:$PORT/ (PID $(server_pid))"
+      echo "NextAgentOS started at http://127.0.0.1:$PORT/ (PID $(server_pid))"
       if [ "${1:-}" = "--open" ]; then
         open_pair_link
       fi
@@ -78,7 +78,7 @@ start_server() {
     sleep 0.5
   done
 
-  echo "AgentCR7 did not become healthy in time. Check $ERR_LOG" >&2
+  echo "NextAgentOS did not become healthy in time. Check $ERR_LOG" >&2
   exit 1
 }
 
@@ -86,19 +86,19 @@ stop_server() {
   local pid
   pid="$(server_pid)"
   if [ -z "$pid" ]; then
-    echo "AgentCR7 is not running."
+    echo "NextAgentOS is not running."
     return 0
   fi
   kill "$pid" 2>/dev/null || true
   for _ in $(seq 1 20); do
     if [ -z "$(server_pid)" ]; then
-      echo "AgentCR7 stopped."
+      echo "NextAgentOS stopped."
       return 0
     fi
     sleep 0.3
   done
   kill -9 "$pid" 2>/dev/null || true
-  echo "AgentCR7 force-stopped."
+  echo "NextAgentOS force-stopped."
 }
 
 case "${1:-start}" in

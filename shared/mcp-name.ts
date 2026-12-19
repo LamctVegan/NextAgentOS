@@ -1,4 +1,4 @@
-/** Names AgentCR7 gives its own MCP servers; a custom server may not take one. */
+/** Names NextAgentOS gives its own MCP servers; a custom server may not take one. */
 export const RESERVED_MCP_NAMES: ReadonlySet<string> = new Set([
   "ogb",
   "computer",
@@ -20,7 +20,7 @@ export function slugMcpName(raw: string): string {
   return /^[a-z]/.test(slug) ? slug : slug ? `mcp-${slug}`.slice(0, 32).replace(/-+$/, "") : "";
 }
 
-/** What AgentCR7 names a server another tool calls `raw`; a name AgentCR7 keeps for itself gets an mcp- prefix. */
+/** What NextAgentOS names a server another tool calls `raw`; a name NextAgentOS keeps for itself gets an mcp- prefix. */
 export function importedMcpServerName(raw: string): string {
   const slug = slugMcpName(raw);
   return RESERVED_MCP_NAMES.has(slug) ? `mcp-${slug}`.slice(0, 32) : slug;

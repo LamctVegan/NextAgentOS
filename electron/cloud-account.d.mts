@@ -1,7 +1,7 @@
 /** Remove from list's answer: done (`removed`), refused by the Admin now, the Cloud no longer theirs (`gone`), an Admin
  * without it (`unsupported`), or no answer (`failed`). */
 export type CloudRemoveOutcome = "removed" | "refused" | "gone" | "unsupported" | "failed";
-export interface AgentCR7CloudServer {
+export interface NextAgentOSCloudServer {
   id: string;
   name: string;
   planCode: string;
@@ -78,8 +78,8 @@ export interface CloudAccountState {
   waking?: true;
   /** Connected: the plan's renewal, only while this account pays for a plan that runs: what Cancel and Keep act on (display only). */
   renewal?: import("./cloud-list.mjs").CloudRenewal;
-  /** Connected: AgentCR7 Cloud servers owned by this account. */
-  agentcr7Servers?: AgentCR7CloudServer[];
+  /** Connected: NextAgentOS Cloud servers owned by this account. */
+  agentcr7Servers?: NextAgentOSCloudServer[];
 }
 /** The cancel sheet's reasons. */
 export type CloudCancelAnswer = "feature" | "price" | "setup" | "broken" | "later" | "other";
@@ -164,11 +164,11 @@ export interface CloudAccountBridge {
   signInStart?(email: string): Promise<CloudSignInStart>;
   signInVerify?(code: string): Promise<CloudSignInVerify>;
   signInCancel?(): Promise<void>;
-  /** Direct email + password sign-in against AgentCR7 account. */
+  /** Direct email + password sign-in against NextAgentOS account. */
   signInPassword?(email: string, password: string): Promise<CloudPasswordSignInResult>;
   /** Opens Google OAuth sign-in popup window. */
   signInGoogle?(): Promise<CloudAccountState>;
-  /** Connects a specific AgentCR7 Cloud server by id. */
+  /** Connects a specific NextAgentOS Cloud server by id. */
   connectServer?(serverId: string): Promise<CloudAccountState>;
   /** The checkout this app opened, again (never a new one while main keeps it); the plan and source only when none is kept. */
   reopenCheckout?(plan: string, source: string): Promise<CloudCheckoutResult>;

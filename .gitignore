@@ -45,3 +45,6 @@ deploy/podman/.env.*
 
 *.tar
 
+
+# local portable tools and test data
+.tools/

@@ -335,7 +335,7 @@ describe("an unattended run whose bot is busy when it starts", () => {
   });
 });
 
-// AgentCR7 (local fix): a "signed out" failure gets one more start 15 s later before the owner is told, since a refresh of a
+// NextAgentOS (local fix): a "signed out" failure gets one more start 15 s later before the owner is told, since a refresh of a
 // shared account's token that failed for a moment looks exactly like it. These tests fail it twice, as a real sign-out does.
 async function failSignedOut(h: ReturnType<typeof harness>, run: { threadId?: string }): Promise<void> {
   h.fail(run.threadId!, SIGNED_OUT, { setup: true, stopReason: "auth_required" });
@@ -344,7 +344,7 @@ async function failSignedOut(h: ReturnType<typeof harness>, run: { threadId?: st
 }
 
 describe("an unattended run only its owner can fix", () => {
-  it("fails a sign-in error after one more start (AgentCR7), and tells the owner once per bot until one of its runs completes", async () => {
+  it("fails a sign-in error after one more start (NextAgentOS), and tells the owner once per bot until one of its runs completes", async () => {
     const h = harness();
     const first = await h.start(h.routine("maus-1", "Inbox sweep").id);
     await failSignedOut(h, first);

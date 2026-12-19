@@ -26,6 +26,7 @@ export const CREDENTIAL_PATCH = {
   openaiImageApiKey: (value) => ({ imageGen: { key: value } }),
   customImageApiKey: (value) => ({ imageGen: { customApiKey: value } }),
   geminiImageApiKey: (value) => ({ imageGen: { geminiKey: value } }),
+  aellmImageApiKey: (value) => ({ imageGen: { aellmKey: value } }),
   openaiLiveKey: (value) => ({ live: { key: value } }),
   tregApiKey: (value) => ({ treg: { key: value } }),
   postizApiKey: (value) => ({ postiz: { key: value } }),

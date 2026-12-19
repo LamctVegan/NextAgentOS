@@ -50,7 +50,7 @@ export function agentUnit(spec: { node: string; script: string; operator: string
   return [
     "# Written by `openmausbot fleet init`. The operator workspace creates and manages workspaces through this.",
     "[Unit]",
-    "Description=AgentCR7 fleet agent",
+    "Description=NextAgentOS fleet agent",
     "After=network-online.target",
     "Wants=network-online.target",
     "",
@@ -148,7 +148,7 @@ export function templateUnit(spec: { node: string; script: string; layout?: Flee
   return [
     "# Written by `openmausbot fleet init`. One unit for every workspace: %i is the slug.",
     "[Unit]",
-    "Description=AgentCR7 workspace %i",
+    "Description=NextAgentOS workspace %i",
     "After=network-online.target openmausbot-fence.service",
     "Wants=network-online.target",
     "Requires=openmausbot-fence.service",
@@ -183,7 +183,7 @@ export function fenceUnit(layout = fleetLayout()): string {
   return [
     "# Written by `openmausbot fleet init`: keeps each workspace's loopback ports to its own user.",
     "[Unit]",
-    "Description=AgentCR7 per-workspace loopback fence",
+    "Description=NextAgentOS per-workspace loopback fence",
     "",
     "[Service]",
     "Type=oneshot",

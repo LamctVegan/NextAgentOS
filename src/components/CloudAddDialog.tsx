@@ -289,11 +289,11 @@ export function CloudAddDialog({ now = Date.now }: { now?: () => number }) {
           } else {
             setPwError(result.message || "Email hoặc mật khẩu không chính xác.");
           }
-        }, () => setPwError("Không thể kết nối tới AgentCR7.")).finally(() => setBusy(false));
+        }, () => setPwError("Không thể kết nối tới NextAgentOS.")).finally(() => setBusy(false));
       };
       return <CloudAddSheet kind="sign-in" staging={false} onClose={close}>
         <div className="px-[30px] pt-7 pb-6">
-          <h2 id="cloud-add-title" className="text-[19px] font-semibold tracking-tight text-ink">Đăng nhập AgentCR7 Cloud</h2>
+          <h2 id="cloud-add-title" className="text-[19px] font-semibold tracking-tight text-ink">Đăng nhập NextAgentOS Cloud</h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary">
             Đăng nhập bằng tài khoản của bạn để đồng bộ máy chủ Cloud.
           </p>
@@ -357,7 +357,7 @@ export function CloudAddDialog({ now = Date.now }: { now?: () => number }) {
     }
     return <CloudAddSheet kind="has-cloud" staging={false} onClose={close}>
       <div className="border-b border-hairline/60 px-[30px] pt-7 pb-5">
-        <h2 id="cloud-add-title" className="text-[19px] font-semibold tracking-tight text-ink">AgentCR7 Cloud 24/7</h2>
+        <h2 id="cloud-add-title" className="text-[19px] font-semibold tracking-tight text-ink">NextAgentOS Cloud 24/7</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary">
           Máy chủ Cloud riêng hoạt động 24/7, ghép đôi 1 chạm vào ứng dụng.
         </p>

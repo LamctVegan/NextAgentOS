@@ -68,7 +68,7 @@ function SimpleSidebarFooter({ owner, archived }: { owner: string | null; archiv
         <SidebarConnectApps />
         <SidebarVirtualOfficeButton />
         <UpdateIndicator className="size-9" />
-        <span className="ms-auto select-none font-mono text-[10px] text-ink-tertiary/70" title={`AgentCR7 v${appVersion()}`}>
+        <span className="ms-auto select-none font-mono text-[10px] text-ink-tertiary/70" title={`NextAgentOS v${appVersion()}`}>
           v{appVersion()}
         </span>
       </div>

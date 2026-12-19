@@ -206,7 +206,7 @@ export function readShareFolder(input: ShareFolderFiles): ShareFolder {
     const scope: TemplateScope = bot !== undefined ? "bot" : "department";
     const { metadata } = frontmatterOf(manifest);
     if (metadata.botmrr === 1) return { kind: "package", scope, document: parsePackageDocument(manifest, { trust: "file" }) };
-    if (metadata.botmrr !== BOTMRR_FOLDER_VERSION) throw new PackageFormatError("unsupported_version", "This template was made by a newer AgentCR7. Update the app, then import it again.");
+    if (metadata.botmrr !== BOTMRR_FOLDER_VERSION) throw new PackageFormatError("unsupported_version", "This template was made by a newer NextAgentOS. Update the app, then import it again.");
     return { kind: "package", scope, document: parsePackageDocument(packageFromFolder(metadata, files), { trust: "file" }) };
   }
   const legacy = textOf(files[LEGACY_MARKDOWN]);
@@ -261,7 +261,7 @@ function readableBody(document: PackageDocument, scope: TemplateScope): string {
     `# ${pkg.name}`,
     pkg.tagline,
     "## Cách kích hoạt",
-    `Thêm ${scope === "bot" ? "bot" : "phòng ban"} này trong AgentCR7 bằng cách bấm + → Nhập… rồi chọn thư mục này (hoặc dán liên kết GitHub), hoặc đưa tệp này cùng thư mục skills cho bất kỳ tác nhân AI nào để hoạt động như ${scope === "bot" ? "bot này" : "đội ngũ bot này"}.`,
+    `Thêm ${scope === "bot" ? "bot" : "phòng ban"} này trong NextAgentOS bằng cách bấm + → Nhập… rồi chọn thư mục này (hoặc dán liên kết GitHub), hoặc đưa tệp này cùng thư mục skills cho bất kỳ tác nhân AI nào để hoạt động như ${scope === "bot" ? "bot này" : "đội ngũ bot này"}.`,
     "## Nhiệm vụ",
     pkg.summary,
     ...(pkg.team?.brief ? ["### Mô tả phòng ban", pkg.team.brief] : []),

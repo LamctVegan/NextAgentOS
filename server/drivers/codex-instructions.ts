@@ -45,7 +45,7 @@ export function codexDeveloperInstructions(config: unknown, botInstructions: str
   }
   // Native rules go last, keeping their precedence over the bot's.
   return configured
-    ? `${botInstructions || "No AgentCR7 bot-specific instructions remain."}\n\n${configured}`
+    ? `${botInstructions || "No NextAgentOS bot-specific instructions remain."}\n\n${configured}`
     : botInstructions;
 }
 
@@ -80,8 +80,8 @@ export async function syncCodexInstructions(
           role: "developer",
           content: [{
             type: "input_text",
-            text: "The following replaces the previous developer instruction block supplied by AgentCR7, including its native configured rules and bot-specific instructions. Other Codex instructions and permissions still apply.\n\n"
-              + (instructions || "No AgentCR7 bot-specific instructions remain."),
+            text: "The following replaces the previous developer instruction block supplied by NextAgentOS, including its native configured rules and bot-specific instructions. Other Codex instructions and permissions still apply.\n\n"
+              + (instructions || "No NextAgentOS bot-specific instructions remain."),
           }],
         }],
       });

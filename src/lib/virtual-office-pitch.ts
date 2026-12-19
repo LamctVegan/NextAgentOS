@@ -1,4 +1,4 @@
-// AgentCR7: giao diện "Sân bóng" cho Văn phòng ảo (thay cho văn phòng cũ).
+// NextAgentOS: giao diện "Sân bóng" cho Văn phòng ảo (thay cho văn phòng cũ).
 // Mọi hàm ở đây chỉ dựng hình, không đụng tới logic bot/đi lại/kéo thả.
 import * as THREE from "three";
 

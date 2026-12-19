@@ -120,12 +120,12 @@ export function lentLine(name: string, state: Exclude<LentState, { kind: "ready"
   const { computer, device } = state;
   const theirs = personal && device !== "computer" ? `your ${device} (${computer})` : computer;
   switch (state.kind) {
-    case "offline": return `${name} runs on ${theirs}, which is offline right now: AgentCR7 on it is closed, or the ${device} is asleep or off.`;
-    case "stopped": return `${name} runs on ${theirs}, which no longer lends itself to ${place}: AgentCR7 on it is paused or signed out.`;
-    case "never": return `${name} runs on ${theirs}, which isn't lent to ${place}: it works once AgentCR7 is open on that computer and signed in to ${place}.`;
-    case "outdated": return `${name} runs on ${theirs}, whose AgentCR7 is too old to run it for ${place}: update AgentCR7 on that ${device}.`;
+    case "offline": return `${name} runs on ${theirs}, which is offline right now: NextAgentOS on it is closed, or the ${device} is asleep or off.`;
+    case "stopped": return `${name} runs on ${theirs}, which no longer lends itself to ${place}: NextAgentOS on it is paused or signed out.`;
+    case "never": return `${name} runs on ${theirs}, which isn't lent to ${place}: it works once NextAgentOS is open on that computer and signed in to ${place}.`;
+    case "outdated": return `${name} runs on ${theirs}, whose NextAgentOS is too old to run it for ${place}: update NextAgentOS on that ${device}.`;
     case "port": return `${name} runs on ${theirs}, which reaches only an MCP server on its own port, 1024 or higher, at that ${device}'s address: save ${name} with the port its server listens on.`;
-    case "no-terminal": return `${name} starts a program on ${theirs}, which doesn't let ${place} run programs right now: turn on "Let Clouds run commands on this ${device}" from the AgentCR7 icon on that ${device}.`;
+    case "no-terminal": return `${name} starts a program on ${theirs}, which doesn't let ${place} run programs right now: turn on "Let Clouds run commands on this ${device}" from the NextAgentOS icon on that ${device}.`;
   }
 }
 

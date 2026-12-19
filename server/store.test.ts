@@ -34,7 +34,7 @@ describe("Store", () => {
     rmSync(DATA_DIR, { recursive: true, force: true });
   });
 
-  it("AgentCR7: a bot stuck at needs-setup by one dead thread goes back to idle when a turn works or its AI signs in again", () => {
+  it("NextAgentOS: a bot stuck at needs-setup by one dead thread goes back to idle when a turn works or its AI signs in again", () => {
     const store = new Store(selection);
     const bot = store.createBot({ name: "Poster" });
     store.setTaskActivity(bot.id, bot.threadId, "dead");

@@ -1,4 +1,4 @@
-// AgentCR7: canh những chỗ phải giữ trước khi đưa mã lên GitHub (04/12/2026). Hỏng test này = có ai bật lại.
+// NextAgentOS: canh những chỗ phải giữ trước khi đưa mã lên GitHub (04/12/2026). Hỏng test này = có ai bật lại.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("AgentCR7: sạch để phát hành", () => {
+describe("NextAgentOS: sạch để phát hành", () => {
   it("không có thư mục enterprise/ (giấy phép riêng cấm phát tán)", () => {
     expect(existsSync(join(ROOT, "enterprise"))).toBe(false);
   });
@@ -24,11 +24,11 @@ describe("AgentCR7: sạch để phát hành", () => {
     expect(read("electron/agentcr7-cloud-account.mjs")).not.toContain("bigmanbot.com");
   });
 
-  it("tự cập nhật và đường dẫn chỉ trỏ về kho của đại ka (Dzungdaika/AgentCR7), không về Bigman hay tác giả gốc", () => {
+  it("tự cập nhật và đường dẫn chỉ trỏ về kho của đại ka (LamctVegan/NextAgentOS), không về Bigman hay tác giả gốc", () => {
     const builder = read("electron-builder.yml").replace(/\r\n/g, "\n");
-    expect(builder).toMatch(/^publish:\n  provider: github\n  owner: Dzungdaika\n  repo: AgentCR7\n/m);
+    expect(builder).toMatch(/^publish:\n  provider: github\n  owner: LamctVegan\n  repo: NextAgentOS\n/m);
     expect(builder).not.toMatch(/phannho1232|BigmanBot|owner: milind/);
-    expect(read("src/lib/app-links.ts")).toContain('APP_REPOSITORY = "https://github.com/Dzungdaika/AgentCR7"');
-    expect(read("server/update-check.ts")).toContain('UPDATE_REPO: string | null = "Dzungdaika/AgentCR7"');
+    expect(read("src/lib/app-links.ts")).toContain('APP_REPOSITORY = "https://github.com/LamctVegan/NextAgentOS"');
+    expect(read("server/update-check.ts")).toContain('UPDATE_REPO: string | null = "LamctVegan/NextAgentOS"');
   });
 });

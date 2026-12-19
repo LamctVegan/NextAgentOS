@@ -4,7 +4,7 @@
 import { z } from "zod";
 
 export const PHONE_SECRET_PROTOCOL_VERSION = 1 as const;
-export const PHONE_SECRET_INFO = "AgentCR7 phone credential v1";
+export const PHONE_SECRET_INFO = "NextAgentOS phone credential v1";
 export const PHONE_SECRET_MAX_BYTES = 4_096;
 
 export const phoneSecretEnvelopeSchema = z.object({

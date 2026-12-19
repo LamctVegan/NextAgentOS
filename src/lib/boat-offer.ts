@@ -1,4 +1,4 @@
-/** Boat's credit for people AgentCR7 introduces to Boat. The person claims it by writing to Boat themselves: the app only
+/** Boat's credit for people NextAgentOS introduces to Boat. The person claims it by writing to Boat themselves: the app only
  * opens a draft they send, so nothing is ever claimed for them. */
 export interface BoatOffer {
   url: string;
@@ -14,7 +14,7 @@ export interface BoatOffer {
 export const BOAT_OFFER: BoatOffer = {
   url: "https://boat.dev",
   claimTo: "support@ascii.dev",
-  subject: "AgentCR7 introduced me: $50 Boat credit",
+  subject: "NextAgentOS introduced me: $50 Boat credit",
   body: "Hi Boat team,\n\nMausBot introduced me to Boat. I'm on the $___ plan.\nMy Boat account email: ___\n\nThanks!",
   until: null,
 };

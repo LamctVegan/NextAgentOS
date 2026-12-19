@@ -12,7 +12,7 @@ import { SessionRegistry } from "./sessions.ts";
 import { HOSTED_CONTRACT_HEADER, HOSTED_CONTRACT_METADATA } from "./hosted-contract.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-// AgentCR7: thư mục enterprise/ đã gỡ (giấy phép riêng cấm phát tán); test này cần nó nên bỏ qua khi không có.
+// NextAgentOS: thư mục enterprise/ đã gỡ (giấy phép riêng cấm phát tán); test này cần nó nên bỏ qua khi không có.
 const ENTERPRISE_LAYER = (await import("node:fs")).existsSync(join(ROOT, "enterprise"));
 let PORT: number;
 const HOST = "acme.example.test";

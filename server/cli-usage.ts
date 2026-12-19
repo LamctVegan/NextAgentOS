@@ -63,7 +63,7 @@ pair    a new pairing code for the running server, with its link and QR
 devices lists paired devices; "devices revoke ID" signs one out
 status  the running server, the address others reach it at, and whether
         that address answers as this server
-login   signs this machine in to an AgentCR7 account (an emailed code)
+login   signs this machine in to an NextAgentOS account (an emailed code)
         and reserves its public address for --tunnel; with --relay it
         reserves none, for serve --relay
 logout  releases that address and signs out
@@ -107,7 +107,7 @@ Ways in (pick one; --lan can join any):
              open ports 80 and 443.
 
 --relay      phones only, and it can join any of the above except --tunnel:
-             the AgentCR7 phone app pairs by QR through AgentCR7 Relay,
+             the NextAgentOS phone app pairs by QR through NextAgentOS Relay,
              end-to-end encrypted, with no address, open port or VPN. Run
              \`openmausbot login --relay\` once on this machine first. Not on a
              machine with a tunnel address: the relay stays off there.

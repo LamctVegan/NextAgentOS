@@ -1,5 +1,5 @@
 export type AvatarImageProvider = "openai" | "xai" | "custom";
-export const IMAGE_PROVIDERS = ["openai", "xai", "gemini", "openrouter", "custom"] as const;
+export const IMAGE_PROVIDERS = ["openai", "xai", "gemini", "openrouter", "custom", "aellm"] as const;
 export type ImageProvider = (typeof IMAGE_PROVIDERS)[number];
 
 export const IMAGE_MAX_PER_TURN_DEFAULT = 4;
@@ -12,7 +12,7 @@ export function supportsImageComplexity(slot: { provider: ImageProvider; model: 
 }
 
 export const IMAGE_DEFAULT_MODELS: Record<ImageProvider, string> = {
-  openai: "gpt-image-2", xai: "grok-imagine-image-2.0", gemini: "gemini-2.5-flash-image", openrouter: "google/gemini-2.5-flash-image", custom: "",
+  openai: "gpt-image-2", xai: "grok-imagine-image-2.0", gemini: "gemini-2.5-flash-image", openrouter: "google/gemini-2.5-flash-image", custom: "", aellm: "gpt-image-2.6",
 };
 
 /** What Settings' Test learns about a provider; no image is made. */
@@ -48,6 +48,8 @@ export const IMAGE_MODEL_CHOICES: Record<ImageProvider, readonly ImageModelChoic
     { id: "qwen/qwen-image-3", name: "Qwen: Qwen Image 3" },
   ],
   custom: [],
+  aellm: ["gpt-image-2.6", "gpt-image-2.6-sunburst", "gpt-image-2.6-flare", "gpt-image-2.5", "gpt-image-2", "gpt-image-1.5"]
+    .map((id) => ({ id, name: id })),
 };
 
 export interface ImageSlotConfig {
@@ -64,6 +66,7 @@ export interface ImageGenerationConfig {
   /** An OpenAI key; never sent to another provider. */
   key?: string;
   geminiKey?: string;
+  aellmKey?: string;
   customApiKey?: string;
   customUrl?: string;
   provider?: AvatarImageProvider;
@@ -72,7 +75,7 @@ export interface ImageGenerationConfig {
 
 /** A deliberately configured Images API endpoint, not a provider-returned URL.
  * Local HTTP is useful for self-hosted routers; internet endpoints require TLS. */
-const API_KEY_SHAPE = /^(sk-|sk_|xai-|gsk_|AIza)[A-Za-z0-9_-]{12,}$/;
+const API_KEY_SHAPE = /^(sk-|sk_|xai-|gsk_|hpk_|AIza)[A-Za-z0-9_-]{12,}$/;
 
 /** A value pasted into a model field that has the shape of a provider's API key. */
 export function looksLikeApiKey(value: string): boolean {

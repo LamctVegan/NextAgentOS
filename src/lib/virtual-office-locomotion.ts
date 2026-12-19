@@ -278,7 +278,7 @@ export function stepOfficeRigsAndConnections<T extends OfficeBotInput>(opts: {
       rig.statusRingMat.opacity = 0.34 + Math.sin(tLocal * 4) * 0.12;
       rig.lampBulbMat.emissiveIntensity = 0.85;
     } else {
-      // AgentCR7: cầu thủ đứng (không còn ngồi ghế), chân thẳng.
+      // NextAgentOS: cầu thủ đứng (không còn ngồi ghế), chân thẳng.
       rig.currentY = 0.28;
       const kneeBend = 0;
       rig.leftLeg.rotation.set(kneeBend, 0, -0.05);

@@ -119,11 +119,11 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
       patch: (one, { archived }) => ({ hidden: archived, ...(archived && one.chiefOfStaff ? { chiefOfStaff: false } : {}) }),
     }),
     writable({
-      id: "sidebar.showHelper", label: "Show AgentCR7 in the sidebar", help: "Whether this place's own bot, AgentCR7, has a row in the sidebar; it keeps working either way.", where: "show-helper",
+      id: "sidebar.showHelper", label: "Show NextAgentOS in the sidebar", help: "Whether this place's own bot, NextAgentOS, has a row in the sidebar; it keeps working either way.", where: "show-helper",
       synonyms: ["helper", "starter", "default bot", "mausbot", "show helper"], value: z.boolean(), allowed: "true or false",
       current: () => { const helper = deps.bots().find((one) => one.defaultBot); return helper ? !helper.sidebarHidden : undefined; },
-      describe: (show: boolean) => (deps.bots().some((one) => one.defaultBot) ? { change: show ? "Show AgentCR7 in the sidebar" : "Take AgentCR7 out of the sidebar; it keeps working" } : { refusal: "This place has no AgentCR7 of its own." }),
-      write: (show: boolean) => { const helper = deps.bots().find((one) => one.defaultBot); return helper ? deps.patchBot(helper.id, { sidebarHidden: !show }) : Promise.resolve("This place has no AgentCR7 of its own."); },
+      describe: (show: boolean) => (deps.bots().some((one) => one.defaultBot) ? { change: show ? "Show NextAgentOS in the sidebar" : "Take NextAgentOS out of the sidebar; it keeps working" } : { refusal: "This place has no NextAgentOS of its own." }),
+      write: (show: boolean) => { const helper = deps.bots().find((one) => one.defaultBot); return helper ? deps.patchBot(helper.id, { sidebarHidden: !show }) : Promise.resolve("This place has no NextAgentOS of its own."); },
     }),
     perBot({
       id: "bots.tools", label: "Bot tool groups", where: "bot-settings",

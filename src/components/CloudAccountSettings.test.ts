@@ -66,11 +66,11 @@ it("names the verified tier; no tier is today's Pro, and a tier newer than the a
 const confirmDialog = () => render().nodes.find(node => node.type === SignOutConfirm) as ReactElement<{ onConfirm: () => Promise<unknown>; onClose: () => void }> | undefined;
 it("sign-out asks first, says what keeps running, and Cancel keeps you signed in", async () => {
   await ready(free); click("Sign out"); expect(bridge.signOut).not.toHaveBeenCalled();
-  expect(render().html).toContain("Sign out of AgentCR7?");
+  expect(render().html).toContain("Sign out of NextAgentOS?");
   expect(render().html).toContain("Your bots keep running on this computer.");
   confirmDialog()!.props.onClose(); expect(confirmDialog()).toBeUndefined(); expect(bridge.signOut).not.toHaveBeenCalled();
   click("Sign out"); void confirmDialog()!.props.onConfirm(); await flush(); expect(bridge.signOut).toHaveBeenCalledExactlyOnceWith();
-  expect(render().html).toContain("Sign in to AgentCR7"); expect(fetch).not.toHaveBeenCalled();
+  expect(render().html).toContain("Sign in to NextAgentOS"); expect(fetch).not.toHaveBeenCalled();
 });
 it("never accesses account bridge from remote companion pages", async () => {
   vi.stubGlobal("window", { ogb: { cloudAccount: bridge, remoteClient: { active: true } } }); render(); f.effects[0](); await flush();
@@ -78,7 +78,7 @@ it("never accesses account bridge from remote companion pages", async () => {
 });
 it("a late initial snapshot cannot replace a newer revoked state", async () => {
   let resolve!: (state: CloudAccountState) => void; vi.mocked(bridge.state).mockReturnValueOnce(new Promise(done => { resolve = done; }));
-  render(); f.effects[0](); push({ status: "reauth-required" }); resolve(free); await flush(); expect(render().html).toContain("no longer signed in to AgentCR7 Cloud");
+  render(); f.effects[0](); push({ status: "reauth-required" }); resolve(free); await flush(); expect(render().html).toContain("no longer signed in to NextAgentOS Cloud");
 });
 
 const all = (html: string, texts: string[]) => texts.forEach(text => expect(html).toContain(text));
@@ -91,13 +91,13 @@ it("a failed re-check keeps the plan, Cloud and Connect, and only says it is che
   const machine = { status: "ready" as const, origin: "https://home-7f3k2.fly.dev" };
   await ready({ ...free, entitlement: { plan: "pro", tier: "max", status: "active", expiresAt: 1_900_000_000_000, version: 3 }, machine, checking: true });
   const { html } = render();
-  all(html, [">Max<", "Checking with AgentCR7 Cloud…", "Open My Cloud", "Manage subscription"]);
+  all(html, [">Max<", "Checking with NextAgentOS Cloud…", "Open My Cloud", "Manage subscription"]);
   none(html, [...BUY, ...ALARM]);
 });
 it("OMB Cloud out of reach: the plan last verified stays named, calmly, with no offer to buy", async () => {
   await ready({ status: "unavailable", message: "unreachable", account: { id: "fixture", email: "person@example.test" }, lastPlan: { tier: "personal", active: true } });
   let html = render().html;
-  all(html, ["Personal · checking with AgentCR7 Cloud…", "be reached right now, so this app", "Nothing has changed with your plan", "Manage subscription"]);
+  all(html, ["Personal · checking with NextAgentOS Cloud…", "be reached right now, so this app", "Nothing has changed with your plan", "Manage subscription"]);
   none(html, [...BUY, ...ALARM]);
   push({ status: "unavailable", message: "unreachable", account: { id: "fixture", email: "person@example.test" } });
   html = render().html; expect(html).toContain("Open your Plan page"); none(html, [...BUY, ...ALARM]);
@@ -133,7 +133,7 @@ it("a sign-in that ended asks to sign in again, keeps the plan, and offers nothi
   button("Sign in again")!.props.onClick!(); await flush();
   expect(bridge.signInAgain).toHaveBeenCalledExactlyOnceWith(); expect(bridge.signOut).not.toHaveBeenCalled(); expect(bridge.begin).not.toHaveBeenCalled();
   push({ status: "reauth-required", message: "access-ended", account: { id: "fixture", email: "person@example.test" } });
-  all(render().html, ["no longer signed in to AgentCR7 Cloud", "Sign in again"]); none(render().html, BUY);
+  all(render().html, ["no longer signed in to NextAgentOS Cloud", "Sign in again"]); none(render().html, BUY);
 });
 it("a payment problem or a stopped Cloud is never 'Free account' with a plan to choose", async () => {
   const origin = "https://home-7f3k2.fly.dev";
@@ -167,7 +167,7 @@ it("a free account may add a Cloud, and is told what to do if it bought with ano
   all(render({ onAddCloud: vi.fn() }).html, ["No plan yet", ">Add a Cloud<", "Bought a plan with a different email?"]);
   none(render({ onAddCloud: vi.fn() }).html, ["Choose a Cloud plan", "Free account", "a checkout return alone"]);
   button("Sign out and use that email")!.props.onClick!();
-  expect(render().html).toContain("Sign out of AgentCR7?"); expect(bridge.signOut).not.toHaveBeenCalled();
+  expect(render().html).toContain("Sign out of NextAgentOS?"); expect(bridge.signOut).not.toHaveBeenCalled();
 });
 it("shows the sign-in code plainly, with how long it works", async () => {
   await ready({ status: "connecting", enrollment: { userCode: "ABCDE-FGHJK", expiresAt: Date.UTC(2026, 9, 2, 12, 15) } });
@@ -229,15 +229,15 @@ it("on the person's own Cloud, Settings shows the plan read only, with Manage, a
   view().nodes.find(node => node.type === "button" && node.props.children === "Manage subscription")!.props.onClick!();
   await flush(); expect(plan.manage).toHaveBeenCalledExactlyOnceWith();
   plan.state.mockResolvedValueOnce({ status: "checking", tier: "pro" }); f.values = []; view(); f.effects[0](); await flush();
-  expect(view().html).toContain("Pro · checking with AgentCR7 Cloud…");
+  expect(view().html).toContain("Pro · checking with NextAgentOS Cloud…");
   plan.state.mockResolvedValueOnce({ status: "signin", tier: "max" }); f.values = []; view(); f.effects[0](); await flush();
-  all(view().html, ["Max plan", "This computer needs to sign in to AgentCR7 Cloud again"]); none(view().html, [...BUY, "Could not complete", "Switch to this computer"]);
+  all(view().html, ["Max plan", "This computer needs to sign in to NextAgentOS Cloud again"]); none(view().html, [...BUY, "Could not complete", "Switch to this computer"]);
   expect(view().nodes.filter(node => node.type === "button" && node.props.children === "Sign in again")).toHaveLength(1);
   view().nodes.find(node => node.type === "button" && node.props.children === "Sign in again")!.props.onClick!();
   await flush(); expect(plan.signIn).toHaveBeenCalledExactlyOnceWith();
   plan.state.mockRejectedValueOnce(new Error("cloud-plan:state is only available in this app's window")); f.values = []; view(); f.effects[0](); await flush();
   const refused = view();
-  expect(refused.html).toContain("Your plan is managed in the AgentCR7 app on your computer.");
+  expect(refused.html).toContain("Your plan is managed in the NextAgentOS app on your computer.");
   expect(refused.nodes.some(node => node.type === "button")).toBe(false);
   none(refused.html, ["Could not complete", 'role="alert"', "Loading"]);
 });
@@ -248,11 +248,11 @@ it("on My Cloud once it is home, Settings is that app's own: the plan is managed
     return { html: renderToStaticMarkup(createElement(Capture)), nodes: nodes(tree) }; };
   view(); f.effects[0](); await flush();
   all(view().html, ["Your plan is managed on your Plan page.", "Your plan is managed on your Plan page.", "Manage subscription"]);
-  none(view().html, ["AgentCR7 app", "on your computer"]);
+  none(view().html, ["NextAgentOS app", "on your computer"]);
   plan.state.mockResolvedValueOnce({ status: "paid", tier: "pro", home: true }); f.values = []; view(); f.effects[0](); await flush();
   all(view().html, [">Pro<", "Manage subscription"]); none(view().html, ["on your computer"]);
   plan.state.mockResolvedValueOnce({ status: "none" }); f.values = []; view(); f.effects[0](); await flush();
-  all(view().html, ["Your plan is managed in the AgentCR7 app on your computer."]);
+  all(view().html, ["Your plan is managed in the NextAgentOS app on your computer."]);
 });
 
 const pro: CloudAccountState = { ...free, entitlement: { plan: "pro", status: "active", expiresAt: 1_900_000_000_000, version: 2 } };
@@ -387,7 +387,7 @@ it("only shows the status of a Cloud that is not Ready, and a later sign-out sta
     expect(render().html).toContain(`data-cloud-home="${machine.status}"`);
   }
   push({ status: "signed-out" }); linked(); await flush();
-  expect(render().html).toContain("Sign in to AgentCR7");
+  expect(render().html).toContain("Sign in to NextAgentOS");
   expect(bridge.connectHome).not.toHaveBeenCalled();
   expect(bridge.begin).not.toHaveBeenCalled();
 });
@@ -563,7 +563,7 @@ it("a Team plan has no Cloud of its own: the team's Cloud under its name, Open {
   push({ ...onTeam({ status: "ready", origin: "https://omb-t-2.fly.dev" }), entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: 1_900_000_000_000, version: 3 } });
   all(render().html, ["Setting up the Cloud"]); none(render().html, ["data-cloud-phone"]);
 });
-it("renders AgentCR7SignInForm when signInPassword is available, and AgentCR7ServersCard when agentcr7Servers are present", async () => {
+it("renders NextAgentOSSignInForm when signInPassword is available, and NextAgentOSServersCard when agentcr7Servers are present", async () => {
   setLocale("vi");
   bridge.signInPassword = vi.fn().mockResolvedValue({ outcome: "signed-in", state: free });
   bridge.signInGoogle = vi.fn().mockResolvedValue({ status: "connecting" });
@@ -578,7 +578,7 @@ it("renders AgentCR7SignInForm when signInPassword is available, and AgentCR7Ser
     agentcr7Servers: [
       {
         id: "srv-1",
-        name: "AgentCR7 Pro VPS",
+        name: "NextAgentOS Pro VPS",
         planCode: "pro",
         domain: "vip.agentcr7.invalid",
         origin: "https://vip.agentcr7.invalid",
@@ -591,7 +591,7 @@ it("renders AgentCR7SignInForm when signInPassword is available, and AgentCR7Ser
     ],
   });
   html = render().html;
-  all(html, ["data-agentcr7-servers", "AgentCR7 Pro VPS", "vip.agentcr7.invalid", "Kết nối vào ứng dụng"]);
+  all(html, ["data-agentcr7-servers", "NextAgentOS Pro VPS", "vip.agentcr7.invalid", "Kết nối vào ứng dụng"]);
   click("Kết nối vào ứng dụng");
   await flush();
   expect(bridge.connectServer).toHaveBeenCalledExactlyOnceWith("srv-1");

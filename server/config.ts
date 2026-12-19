@@ -695,7 +695,7 @@ export function changedInstanceIds(before: Record<string, unknown>, after: Recor
 
 export const DATA_DIR = process.env.OMB_DATA_DIR || join(dataHome(), ".agentcr7");
 const LEGACY_DATA_DIR = join(dataHome(), ".opengrokbot");
-const OPENMAUSBOT_DATA_DIR = join(dataHome(), ".openmausbot"); // AgentCR7: tên thư mục dữ liệu trước đây
+const OPENMAUSBOT_DATA_DIR = join(dataHome(), ".openmausbot"); // NextAgentOS: tên thư mục dữ liệu trước đây
 export const EVENTS_DIR = join(DATA_DIR, "events");
 export const NATIVE_DIR = join(DATA_DIR, "native");
 
@@ -775,6 +775,7 @@ export function loadConfig(): AppConfig {
   if (process.env.OMB_OPENAI_IMAGE_KEY !== undefined) cfg.imageGen.key = process.env.OMB_OPENAI_IMAGE_KEY;
   if (process.env.OMB_CUSTOM_IMAGE_KEY !== undefined) cfg.imageGen.customApiKey = process.env.OMB_CUSTOM_IMAGE_KEY;
   if (process.env.OMB_GEMINI_IMAGE_KEY !== undefined) cfg.imageGen.geminiKey = process.env.OMB_GEMINI_IMAGE_KEY;
+  if (process.env.OMB_AELLM_IMAGE_KEY !== undefined) cfg.imageGen.aellmKey = process.env.OMB_AELLM_IMAGE_KEY;
   const signInEnv = signInFromEnv();
   if (signInEnv.admins || signInEnv.members) cfg.signIn = { ...cfg.signIn, ...signInEnv };
   return cfg;
@@ -817,6 +818,7 @@ export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "ne
     [patch.imageGen?.key, "OMB_OPENAI_IMAGE_KEY"],
     [patch.imageGen?.customApiKey, "OMB_CUSTOM_IMAGE_KEY"],
     [patch.imageGen?.geminiKey, "OMB_GEMINI_IMAGE_KEY"],
+    [patch.imageGen?.aellmKey, "OMB_AELLM_IMAGE_KEY"],
     [patch.live?.key, "OMB_OPENAI_LIVE_KEY"],
   ];
   for (const [value, name] of secrets) {

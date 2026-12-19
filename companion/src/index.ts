@@ -97,7 +97,7 @@ const conflict = (name: string, port: number): string | null => {
 const fixedName = process.env.OMB_COMPANION_NAME?.trim() || "";
 let cachedName = fixedName;
 
-const machineName = (): string => cachedName || "AgentCR7";
+const machineName = (): string => cachedName || "NextAgentOS";
 
 /** True when the name changed. */
 async function refreshMachineName(): Promise<boolean> {

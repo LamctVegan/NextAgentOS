@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createPairEntry, parsePairDeepLink, takePairDeepLink } from "./pair-entry.mjs";
 
-const VALID_LINK = "openmausbot://pair?address=https%3A%2F%2Fshop1.agentcr7.invalid&code=7KQ2-M9XD-H4TP&name=AgentCR7%20Cloud%20Pro";
+const VALID_LINK = "openmausbot://pair?address=https%3A%2F%2Fshop1.agentcr7.invalid&code=7KQ2-M9XD-H4TP&name=NextAgentOS%20Cloud%20Pro";
 
 test("parsePairDeepLink accepts only well-formed openmausbot://pair links with a valid server address", () => {
   assert.deepEqual(parsePairDeepLink(VALID_LINK), {
     link: VALID_LINK,
-    name: "AgentCR7 Cloud Pro",
+    name: "NextAgentOS Cloud Pro",
   });
   assert.deepEqual(parsePairDeepLink("openmausbot://pair?address=https%3A%2F%2Fshop1.agentcr7.invalid"), {
     link: "openmausbot://pair?address=https%3A%2F%2Fshop1.agentcr7.invalid",
@@ -35,10 +35,10 @@ test("parsePairDeepLink accepts only well-formed openmausbot://pair links with a
 test("takePairDeepLink strips only valid pair deep links from argv and keeps the latest one", () => {
   const first = "openmausbot://pair?address=https%3A%2F%2Fone.agentcr7.invalid&code=AAAA-BBBB-CCCC";
   const second = "openmausbot://pair?address=https%3A%2F%2Ftwo.agentcr7.invalid&code=DDDD-EEEE-FFFF&name=Two";
-  const argv = ["/app/AgentCR7", "--fixture", first, "openmausbot://cloud", second];
+  const argv = ["/app/NextAgentOS", "--fixture", first, "openmausbot://cloud", second];
   const taken = takePairDeepLink(argv);
   assert.deepEqual(taken, { link: second, name: "Two" });
-  assert.deepEqual(argv, ["/app/AgentCR7", "--fixture", "openmausbot://cloud"]);
+  assert.deepEqual(argv, ["/app/NextAgentOS", "--fixture", "openmausbot://cloud"]);
 });
 
 test("createPairEntry queues cold-start links until ready and delivers live links immediately after", async () => {
@@ -49,13 +49,13 @@ test("createPairEntry queues cold-start links until ready and delivers live link
     connect: async (link, name) => { calls.push([link, name]); return true; },
   });
 
-  const argv = ["C:\\AgentCR7.exe", VALID_LINK];
+  const argv = ["C:\\NextAgentOS.exe", VALID_LINK];
   assert.equal(entry.fromLaunch(argv), true);
-  assert.deepEqual(argv, ["C:\\AgentCR7.exe"]);
+  assert.deepEqual(argv, ["C:\\NextAgentOS.exe"]);
   assert.equal(calls.length, 0);
 
   assert.equal(await entry.ready(), true);
-  assert.deepEqual(calls, [[VALID_LINK, "AgentCR7 Cloud Pro"]]);
+  assert.deepEqual(calls, [[VALID_LINK, "NextAgentOS Cloud Pro"]]);
 
   const live = "openmausbot://pair?address=https%3A%2F%2Flive.agentcr7.invalid&code=2345-6789-ABCD";
   assert.equal(entry.fromUrl(live), true);

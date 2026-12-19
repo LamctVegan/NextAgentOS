@@ -135,7 +135,7 @@ export async function verifyAntigravityBrowserHelper(profile: AntigravityProfile
   if (verifiedBrowserHelpers.has(helper)) return;
   const reason = await antigravityBrowserHelperProblem(profile.environment, helper);
   if (reason) {
-    throw new Error(`Google sign-in cannot start: the helper that passes the sign-in link to AgentCR7 failed a check (${reason}). Restart AgentCR7 and try again. If it keeps failing, share this message.`);
+    throw new Error(`Google sign-in cannot start: the helper that passes the sign-in link to NextAgentOS failed a check (${reason}). Restart NextAgentOS and try again. If it keeps failing, share this message.`);
   }
   verifiedBrowserHelpers.add(helper);
 }
@@ -209,7 +209,7 @@ export class AntigravitySignInRequired extends Error {
   }
 }
 
-/** AgentCR7 (local fix): a refusal is remembered only this long. Several bots and routines share one Google account, and a
+/** NextAgentOS (local fix): a refusal is remembered only this long. Several bots and routines share one Google account, and a
  * token refresh that failed for a moment (network, a file mid-rewrite) used to keep the account "signed out" until the token
  * file happened to change, with the person signed in all along. After this a turn asks the runtime again. */
 export const REFUSED_TOKEN_TTL_MS = 90_000;
@@ -258,7 +258,7 @@ export async function prepareAntigravityProfile(input: {
 
   const executable = process.platform === "win32" ? process.execPath.replaceAll("\\", "/") : process.execPath;
   if (/\r|\n|\0|%s/u.test(executable) || executable.includes(delimiter)) {
-    throw new Error("The AgentCR7 runtime path cannot safely suppress Antigravity browser launches.");
+    throw new Error("The NextAgentOS runtime path cannot safely suppress Antigravity browser launches.");
   }
   const browserCommand = [executable, "-e", browserHelperSource, "--", "%s"]
     .map(quoteBrowserArgument)
@@ -294,7 +294,7 @@ export async function prepareAntigravityProfile(input: {
   };
 }
 
-/** AgentCR7 (local fix): the runtime rewrites its token file while it refreshes it, so a check that lands in that moment sees
+/** NextAgentOS (local fix): the runtime rewrites its token file while it refreshes it, so a check that lands in that moment sees
  * no file, an empty one or a locked one. That is not a sign-out: look again a few times before saying so. */
 const TOKEN_READ_ATTEMPTS = 4;
 const TOKEN_READ_PAUSE_MS = 150;
@@ -512,7 +512,7 @@ export class AntigravityAcpClient {
         (this.nativeStartupHint ? `${this.nativeStartupHint} ` : "") +
         `Startup output: ${this.startupOutputBytes} bytes; diagnostic output: ${this.startupDiagnosticBytes} bytes. ` +
         (this.tempDirectory ? `Unpacked into temp: ${Math.round(Math.max(0, now - before) / 1_000_000)} MB. ` : "") +
-        "Retry setup. If it still fails, share this error and your AgentCR7 version; do not paste Google sign-in links or tokens.",
+        "Retry setup. If it still fails, share this error and your NextAgentOS version; do not paste Google sign-in links or tokens.",
       );
     };
     const initialized = await this.request("initialize", {

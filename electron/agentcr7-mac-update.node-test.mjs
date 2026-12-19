@@ -1,4 +1,4 @@
-// AgentCR7: báo "Có bản mới" cho app Mac (không tự cập nhật được vì chưa có chữ ký Apple).
+// NextAgentOS: báo "Có bản mới" cho app Mac (không tự cập nhật được vì chưa có chữ ký Apple).
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -7,9 +7,9 @@ import { compareVersions, dmgName, lookForMacUpdate, MAC_RELEASES_API, MAC_UPDAT
 const asset = (name, repo = MAC_UPDATE_REPO, tag = "v0") => ({ name, browser_download_url: `https://github.com/${repo}/releases/download/${tag}/${name}` });
 const release = (tag, names, extra = {}) => ({ tag_name: tag, html_url: `https://github.com/${MAC_UPDATE_REPO}/releases/tag/${tag}`, assets: names.map(n => asset(n, MAC_UPDATE_REPO, tag)), ...extra });
 
-test("chỉ hỏi kho của đại ka (Dzungdaika/AgentCR7)", () => {
-  assert.equal(MAC_UPDATE_REPO, "Dzungdaika/AgentCR7");
-  assert.ok(MAC_RELEASES_API.startsWith("https://api.github.com/repos/Dzungdaika/AgentCR7/releases"));
+test("chỉ hỏi kho của đại ka (LamctVegan/NextAgentOS)", () => {
+  assert.equal(MAC_UPDATE_REPO, "LamctVegan/NextAgentOS");
+  assert.ok(MAC_RELEASES_API.startsWith("https://api.github.com/repos/LamctVegan/NextAgentOS/releases"));
 });
 
 test("so phiên bản theo số, không theo chữ", () => {
@@ -22,16 +22,16 @@ test("so phiên bản theo số, không theo chữ", () => {
 
 test("chọn bản mới nhất đã có file .dmg đúng chip", () => {
   const releases = [
-    release("v1.1.4", ["AgentCR7-1.1.4-setup.exe", "latest.yml"]),
-    release("v1.1.3", ["AgentCR7-1.1.3-setup.exe", dmgName("1.1.3", "arm64"), dmgName("1.1.3", "x64")]),
+    release("v1.1.4", ["NextAgentOS-1.1.4-setup.exe", "latest.yml"]),
+    release("v1.1.3", ["NextAgentOS-1.1.3-setup.exe", dmgName("1.1.3", "arm64"), dmgName("1.1.3", "x64")]),
     release("v1.1.2", [dmgName("1.1.2", "arm64"), dmgName("1.1.2", "x64")]),
   ];
   assert.deepEqual(newestMacInstaller(releases, { current: "1.1.2", arch: "arm64" }), {
     version: "1.1.3",
-    url: "https://github.com/Dzungdaika/AgentCR7/releases/download/v1.1.3/AgentCR7-1.1.3-arm64.dmg",
-    page: "https://github.com/Dzungdaika/AgentCR7/releases/tag/v1.1.3",
+    url: "https://github.com/LamctVegan/NextAgentOS/releases/download/v1.1.3/NextAgentOS-1.1.3-arm64.dmg",
+    page: "https://github.com/LamctVegan/NextAgentOS/releases/tag/v1.1.3",
   });
-  assert.equal(newestMacInstaller(releases, { current: "1.1.2", arch: "x64" }).url.endsWith("AgentCR7-1.1.3-x64.dmg"), true);
+  assert.equal(newestMacInstaller(releases, { current: "1.1.2", arch: "x64" }).url.endsWith("NextAgentOS-1.1.3-x64.dmg"), true);
   assert.equal(newestMacInstaller(releases, { current: "1.1.3", arch: "arm64" }), null, "bản 1.1.4 chưa có file Mac");
 });
 
@@ -53,7 +53,7 @@ test("hỏi một lần mỗi ngày cho mỗi bản, bấm Tải về thì mở 
   let clock = 1_000;
   const run = (answer) => lookForMacUpdate({ current: "1.1.2", arch: "arm64", fetchJson: async () => releases, record, now: () => clock, ask: async () => answer, open: async url => opened.push(url) });
   assert.equal(await run(true), "asked 1.1.3");
-  assert.deepEqual(opened, ["https://github.com/Dzungdaika/AgentCR7/releases/download/v1.1.3/AgentCR7-1.1.3-arm64.dmg"]);
+  assert.deepEqual(opened, ["https://github.com/LamctVegan/NextAgentOS/releases/download/v1.1.3/NextAgentOS-1.1.3-arm64.dmg"]);
   clock += 60 * 60 * 1000;
   assert.equal(await run(false), "snoozed");
   clock += 24 * 60 * 60 * 1000;

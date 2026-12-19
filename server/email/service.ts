@@ -286,7 +286,7 @@ export function createEmailService(deps: EmailServiceDeps) {
       const problem = sendingProblem(account);
       if (problem) return { ok: false, error: problem };
       try {
-        await live.send(account, guard, { to: [account.address], subject: "AgentCR7 test", text: `This message is a test from AgentCR7: sending from ${account.address} works.` });
+        await live.send(account, guard, { to: [account.address], subject: "NextAgentOS test", text: `This message is a test from NextAgentOS: sending from ${account.address} works.` });
         return { ok: true };
       } catch (error) {
         if (error instanceof SendingError && LASTING_SENDING_FAULTS.has(error.fault)) store.markSendingProblem(account, error.message);

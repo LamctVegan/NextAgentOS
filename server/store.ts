@@ -900,7 +900,7 @@ export class Store {
       detail: string;
       finishedAt: number;
     } | null,
-    fallbackDetail = "AgentCR7 restarted before this goal finished.",
+    fallbackDetail = "NextAgentOS restarted before this goal finished.",
     fallbackFinishedAt = Date.now(),
   ): number {
     const ownedThreadIds = new Set<string>(this.bots.flatMap((bot) => (bot.tasks ?? []).map((task) => task.threadId)));
@@ -1636,7 +1636,7 @@ export class Store {
     return bot;
   }
 
-  /** AgentCR7 (local fix): a thread left "dead" (its turn failed with a setup error) kept the WHOLE bot at "unavailable — needs
+  /** NextAgentOS (local fix): a thread left "dead" (its turn failed with a setup error) kept the WHOLE bot at "unavailable — needs
    * setup" until that very thread ran again, though the AI was signed in again or other threads worked. Called when a turn on
    * the bot works, or the AI it runs on is signed in again: every dead thread goes back to idle. */
   clearDeadActivity(botId: string): boolean {
@@ -2277,7 +2277,7 @@ export class Store {
 
   needsSeed() { return this.bots.length === 0; }
 
-  /** A new place's first bot is its AgentCR7 and its Chief; a Team Cloud's (`defaultBot: false`) is the team's Chief only. */
+  /** A new place's first bot is its NextAgentOS and its Chief; a Team Cloud's (`defaultBot: false`) is the team's Chief only. */
   seedIfEmpty({ defaultBot = true, intro }: { defaultBot?: boolean; intro?: DefaultBotIntro } = {}) {
     if (!this.needsSeed()) return;
     if (defaultBot) createDefaultBot(this, { chief: (id) => this.setChiefOfStaff(id), ...(intro ? { intro } : {}) }); else this.setChiefOfStaff(this.createBot({ visibility: "everyone" }).id);

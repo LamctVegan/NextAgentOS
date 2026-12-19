@@ -14,7 +14,7 @@ import { openBlankTerminal } from "./terminal-launch.mjs";
 import { linuxDisablesGpu, SOFTWARE_RENDERING_ARG } from "./linux-gpu.mjs";
 import { contextMenuTemplate, createMediaDownloads } from "./context-menu.mjs";
 import { attachUpdaterWindow, startUpdater, registerUpdaterIpc, sendUpdaterState, reopenedOutOfSight, quietSignals, unattendedUpdates } from "./updater.mjs"; import { installAlwaysOnHome } from "./always-on-home.mjs";
-import { startMacUpdateNotice } from "./agentcr7-mac-update.mjs"; // AgentCR7: app Mac (ký tạm) báo "Có bản mới" thay cho tự cập nhật
+import { startMacUpdateNotice } from "./agentcr7-mac-update.mjs"; // NextAgentOS: app Mac (ký tạm) báo "Có bản mới" thay cho tự cập nhật
 import {
   appendDesktopCrashRecord,
   buildDiagnosticsReport,
@@ -96,7 +96,7 @@ import { createHostScreenLease } from "./host-screen-lease.mjs";
 import { acquireDataDirLease } from "./data-dir-lease.mjs";
 import { reviveAfterFailedSwitch, switchLocalEnvironment } from "./environment-switch.mjs";
 import { createManagedDesktopClient, createManagedDesktopRelay, createManagedDesktopStore } from "./managed-desktop.mjs";
-import { CHECKOUT_SOURCES, cloudMenuSublabel, agentcr7CloudTarget as cloudTarget, createAgentCR7CloudAccountClient as cloudAccountClient, createCloudAccountStore } from "./agentcr7-cloud-account.mjs";
+import { CHECKOUT_SOURCES, cloudMenuSublabel, agentcr7CloudTarget as cloudTarget, createNextAgentOSCloudAccountClient as cloudAccountClient, createCloudAccountStore } from "./agentcr7-cloud-account.mjs";
 import { installCloudPlanIpc } from "./cloud-plan-ipc.mjs";
 import { cloudLinkOpensSheet, colorDotIcons, createCloudLook, createCloudReadyNotice, installCloudBuy, lookFile } from "./cloud-buy.mjs"; import { unreadBadgeIcon } from "./color-dot.mjs";
 import { createTrialNotices } from "./cloud-trial-notice.mjs";
@@ -205,7 +205,7 @@ if (linuxSoftwareRendering) app.disableHardwareAcceleration();
 if (process.platform === "linux") app.setDesktopName("com.openmausbot.app.desktop");
 
 if (!app.requestSingleInstanceLock()) {
-  console.log("[desktop] AgentCR7 is already running — focusing that window");
+  console.log("[desktop] NextAgentOS is already running — focusing that window");
   process.exit(0);
 }
 
@@ -355,7 +355,7 @@ const serverSupervisor = createServerSupervisor({
   log: slog,
 });
 
-// AgentCR7: thư mục dữ liệu mang tên mình (~/.agentcr7). Lần đầu chạy bản này thì đổi tên ~/.openmausbot cũ sang,
+// NextAgentOS: thư mục dữ liệu mang tên mình (~/.agentcr7). Lần đầu chạy bản này thì đổi tên ~/.openmausbot cũ sang,
 // rồi sửa các đường dẫn tuyệt đối trong tệp định nghĩa. Đổi tên không được (tệp đang bị khóa) thì dùng tạm thư mục cũ.
 let agentCr7DataDirChecked = false;
 function desktopDataDir() {
@@ -410,7 +410,7 @@ let desktopCompanionRelay = null;
 
 const CREDENTIALS_FILE = path.join(app.getPath("userData"), "credentials.bin");
 
-const nativeText = createDesktopText(app), nativeT = nativeText.t; const createCloudAccountClient = options => cloudAccountClient({ ...options, openAuthWindow: openAgentCR7AuthWindow, t: nativeT });
+const nativeText = createDesktopText(app), nativeT = nativeText.t; const createCloudAccountClient = options => cloudAccountClient({ ...options, openAuthWindow: openNextAgentOSAuthWindow, t: nativeT });
 /** True when the store could not be read, which is not the same as nothing saved. */
 let credentialStoreUnavailable = false;
 
@@ -842,7 +842,7 @@ function syncPhoneSecretKey(proc) {
 }
 
 let agentcr7AuthWindow = null;
-function openAgentCR7AuthWindow({ url, onAbort }) {
+function openNextAgentOSAuthWindow({ url, onAbort }) {
   if (agentcr7AuthWindow && !agentcr7AuthWindow.isDestroyed()) {
     try { agentcr7AuthWindow.close(); } catch {}
     agentcr7AuthWindow = null;
@@ -871,7 +871,7 @@ function openAgentCR7AuthWindow({ url, onAbort }) {
       parent: mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined,
       modal: false,
       show: false,
-      title: "Đăng nhập AgentCR7",
+      title: "Đăng nhập NextAgentOS",
       icon: APP_ICON,
       backgroundColor: windowBackground(nativeTheme.shouldUseDarkColors),
       autoHideMenuBar: true,
@@ -971,10 +971,10 @@ function openAgentCR7AuthWindow({ url, onAbort }) {
 const cloudEncryption = { available: async () => (await safeStorage.isAsyncEncryptionAvailable()) && (process.platform !== "linux" || safeStorage.getSelectedStorageBackend() !== "basic_text"), encrypt: value => safeStorage.encryptStringAsync(value), decrypt: value => safeStorage.decryptStringAsync(value) }; let activeSignIn = null; const cloudAccountStore = () => (activeSignIn ??= createCloudAccountStore({ file: path.join(app.getPath("userData"), cloudTarget(process.env).file), encryption: cloudEncryption }));
 function ensureCloudAccount() {
   if (cloudAccount) return cloudAccount;
-  // AgentCR7 (cắt Bigman): KHÔNG throw ở đây. Lúc khởi động, hàm boot gọi ensureCloudAccount().start() ngoài try/catch;
+  // NextAgentOS (cắt Bigman): KHÔNG throw ở đây. Lúc khởi động, hàm boot gọi ensureCloudAccount().start() ngoài try/catch;
   // throw làm boot dừng giữa chừng và cửa sổ chính không bao giờ hiện (lỗi 04/12/2026). Client tự chặn mạng bằng
   // CLOUD_ACCOUNT_OFF trong agentcr7-cloud-account.mjs, nên mọi lời gọi chỉ trả về "chưa đăng nhập".
-  if (!app.isPackaged || desktopRemoteAccess) throw new Error("AgentCR7 Cloud sign-in requires the local desktop app.");
+  if (!app.isPackaged || desktopRemoteAccess) throw new Error("NextAgentOS Cloud sign-in requires the local desktop app.");
   cloudAccount = createCloudAccountClient({
     store: cloudAccountStore(),
     platform: process.platform, deviceName: os.hostname().slice(0, 100) || "My computer", appVersion: app.getVersion(), origin: cloudTarget(process.env).origin,
@@ -1009,7 +1009,7 @@ async function readCloudOfferBrand() {
   brandedBuild = status.source === "file";
   refreshApplicationMenu();
 }
-/** AgentCR7 never suggests buying a Cloud (menus, "add a Cloud", checkout). The same switch lives in
+/** NextAgentOS never suggests buying a Cloud (menus, "add a Cloud", checkout). The same switch lives in
  * src/lib/brand.ts (CLOUD_SALES_OFF); set both to false to bring the offers back. */
 const CLOUD_SALES_OFF = true;
 function cloudOffersAllowed() {
@@ -1222,7 +1222,7 @@ async function runCompanyBackup(kind, input, scheduled = null) {
     const status = await localBackupStatus(proc);
     if (status.pendingRestore) {
       publishCompanyBackupState({ busy: false, pendingRestore: true });
-      throw new Error("Restart AgentCR7 to finish the pending restore before starting another backup operation.");
+      throw new Error("Restart NextAgentOS to finish the pending restore before starting another backup operation.");
     }
     if (status.busy) throw companyBackupDeferred();
     const transfers = createCompanyBackups({
@@ -1431,7 +1431,7 @@ function notifyDesktopViewer(open) {
 }
 
 function openDesktopViewer(owner, rawUrl, rawTitle, contextId) {
-  if (!owner || owner.isDestroyed()) throw new Error("The AgentCR7 window is unavailable");
+  if (!owner || owner.isDestroyed()) throw new Error("The NextAgentOS window is unavailable");
   const url = desktopViewerUrl(rawUrl);
   const titleCandidate = Object.prototype.toString.call(rawTitle) === "[object String]" ? rawTitle.trim() : "";
   const title = titleCandidate ? titleCandidate.slice(0, 80) : nativeT("native.viewer.fallbackTitle");
@@ -1531,7 +1531,7 @@ function openDesktopViewer(owner, rawUrl, rawTitle, contextId) {
 }
 
 function ensureDesktopWorkspace(owner) {
-  if (!owner || owner.isDestroyed()) throw new Error("The AgentCR7 window is unavailable");
+  if (!owner || owner.isDestroyed()) throw new Error("The NextAgentOS window is unavailable");
   if (desktopWorkspaceManager) {
     if (desktopWorkspaceOwner !== owner) {
       throw new Error("The two-desktop view belongs to another app window");
@@ -1927,8 +1927,8 @@ async function deliverOrganizationEntry() {
 }
 
 async function openCloudEntry() {
-  if (!app.isPackaged) throw new Error("AgentCR7 Cloud requires the installed desktop app.");
-  if (desktopRemoteAccess) throw new Error("This app is connected to another computer. Disconnect it to use AgentCR7 Cloud on this computer.");
+  if (!app.isPackaged) throw new Error("NextAgentOS Cloud requires the installed desktop app.");
+  if (desktopRemoteAccess) throw new Error("This app is connected to another computer. Disconnect it to use NextAgentOS Cloud on this computer.");
   if (!serverReady) throw new Error("This installation is unavailable. Restart the app and open My Cloud again.");
   await cloudAccountRestored();
   if ((await homeWindow.refresh()).kind !== "computer") { await showHome({ place: "cloud" }); return true; }
@@ -2653,7 +2653,7 @@ ipcMain.handle("cloud-account:connectServer", localWorkspaceOnly("cloud-account:
   return connectCloudHome();
 }));
 ipcMain.handle("cloud-account:checkout", localWorkspaceOnly("cloud-account:checkout", async (_event, plan, source) => {
-  if (!(await cloudOffersReady())) throw new Error("AgentCR7 Cloud isn't offered in this app.");
+  if (!(await cloudOffersReady())) throw new Error("NextAgentOS Cloud isn't offered in this app.");
   const client = ensureCloudAccount();
   if (typeof plan !== "string" || !CHECKOUT_SOURCES.includes(source)) throw new Error("Choose a plan to continue.");
   const offer = await client.offer();

@@ -126,7 +126,7 @@ export function chromeArgs(input: ChromeFlagsInput): string[] {
     }
   }
   if (input.egressPort !== undefined && input.egressPort !== null) {
-    if (!Number.isInteger(input.egressPort) || input.egressPort < 1 || input.egressPort > 65_535) throw new Error("The browser only goes through AgentCR7's own local gate.");
+    if (!Number.isInteger(input.egressPort) || input.egressPort < 1 || input.egressPort > 65_535) throw new Error("The browser only goes through NextAgentOS's own local gate.");
     args.push(...gateChromeFlags(input.egressPort, platform));
   } else {
     args.push(...credentialStoreFlags(platform));

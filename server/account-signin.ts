@@ -1,4 +1,4 @@
-// Email sign-in through the AgentCR7 control plane, or through the server's own mail server when OMB_SIGNIN_SMTP_URL is
+// Email sign-in through the NextAgentOS control plane, or through the server's own mail server when OMB_SIGNIN_SMTP_URL is
 // set: the code exchange is server-side, so a browser only talks to this server, and a server with an empty allow-list
 // does not expose the routes. The result is an ordinary local session.
 import { resolveCompanionControlPlaneURL } from "../electron/companion-account-service.mjs";
@@ -44,10 +44,10 @@ export interface EmailSignIn {
 }
 
 const NOT_WELCOME: SignInFailure = { ok: false, status: 403, ...userError("serverError.email.notAllowed") };
-// AgentCR7 (cắt Bigman): bản gốc có sẵn khóa gửi thư của người khác ở đây. Đã gỡ. Đăng nhập bằng email chỉ chạy khi đại ka tự đặt
+// NextAgentOS (cắt Bigman): bản gốc có sẵn khóa gửi thư của người khác ở đây. Đã gỡ. Đăng nhập bằng email chỉ chạy khi đại ka tự đặt
 // OMB_SIGNIN_SMTP_URL (máy chủ gửi thư của đại ka) hoặc OMB_CONTROL_PLANE_URL; không đặt thì tắt hẳn.
 const DEFAULT_SIGNIN_SMTP_URL = "";
-const DEFAULT_SIGNIN_SMTP_FROM = "AgentCR7 <no-reply@localhost>";
+const DEFAULT_SIGNIN_SMTP_FROM = "NextAgentOS <no-reply@localhost>";
 
 export function createEmailSignIn(options: {
   allow: SignInAllowList | (() => SignInAllowList);

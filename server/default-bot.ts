@@ -8,11 +8,11 @@ import type { BotRecord, Message, Store } from "./store.ts";
 
 export type DefaultBotStore = Pick<Store, "bots" | "bot" | "createBot" | "patchBot" | "appendMessage" | "messagesFor" | "createTask" | "setChiefOfStaff">;
 
-/** Where each place (key "") and Team Cloud member (their email) is recorded as having had its AgentCR7, so one that is
+/** Where each place (key "") and Team Cloud member (their email) is recorded as having had its NextAgentOS, so one that is
  * gone is never made twice. */
 const LEDGER = "default-bot.json";
 
-/** The colour a new install gave its AgentCR7 before Chrome, which an adopted AgentCR7 trades for Chrome. */
+/** The colour a new install gave its NextAgentOS before Chrome, which an adopted NextAgentOS trades for Chrome. */
 const STARTER_COLOR = "silver";
 
 export const HELPER_ASKS = ["What are my bots up to?", "Set up a bot for my inbox", "Make me a morning routine", "How do I connect my email?"];
@@ -34,7 +34,7 @@ export function ownsDefaultBot(bot: BotRecord | null | undefined, email: string 
   return Boolean(email && bot?.defaultBot && defaultBotPerson(bot) === email.trim().toLowerCase());
 }
 
-/** The English intro: who AgentCR7 is, what it does here, and that it is looking around (its follow-up comes after, from
+/** The English intro: who NextAgentOS is, what it does here, and that it is looking around (its follow-up comes after, from
  * helper-followup.ts). Clients that know `helperIntro` say it in the viewer's own language. */
 export function helperIntroMessage(bot: Pick<BotRecord, "name" | "chiefOfStaff">, team?: string | null): Omit<Message, "id" | "at"> {
   const title = bot.chiefOfStaff ? `Hey! I'm ${bot.name}. I'm new here.` : `Hi! I'm ${bot.name}, your helper for everything here.`;
@@ -67,7 +67,7 @@ function remember(dataDir: string, person: string, botId: string): void {
   writeFileAtomic(join(dataDir, LEDGER), JSON.stringify({ v: 1, places: { ...places, [person]: botId } }), { mode: 0o600 });
 }
 
-/** A member who left: should they join again, they are given a AgentCR7 of their own again. */
+/** A member who left: should they join again, they are given a NextAgentOS of their own again. */
 export function forgetDefaultBot(dataDir: string, person: string): void {
   const places = ledger(dataDir);
   if (!person || !Object.hasOwn(places, person)) return;
@@ -75,12 +75,12 @@ export function forgetDefaultBot(dataDir: string, person: string): void {
   writeFileAtomic(join(dataDir, LEDGER), JSON.stringify({ v: 1, places }), { mode: 0o600 });
 }
 
-/** A new install's own AgentCR7 from before it was marked: the place's oldest bot, still live, outside any department,
- * not installed from a package, and still named AgentCR7 or still in the colour a new install gave it. */
+/** A new install's own NextAgentOS from before it was marked: the place's oldest bot, still live, outside any department,
+ * not installed from a package, and still named NextAgentOS or still in the colour a new install gave it. */
 export function seededMausBot(bots: readonly BotRecord[]): BotRecord | undefined {
   const oldest = bots.reduce<BotRecord | undefined>((first, bot) => !first || bot.createdAt < first.createdAt ? bot : first, undefined);
   if (!oldest || oldest.hidden || oldest.movedTo || oldest.section?.trim() || oldest.installedPackage) return undefined;
-  return oldest.name === DEFAULT_BOT_NAME || oldest.name === "AgentCR7" || oldest.color === STARTER_COLOR ? oldest : undefined;
+  return oldest.name === DEFAULT_BOT_NAME || oldest.name === "NextAgentOS" || oldest.color === STARTER_COLOR ? oldest : undefined;
 }
 
 /** Puts the intro where its person sees it next: in its open conversation while nobody has written there, else at the
@@ -91,10 +91,10 @@ function introduce(store: DefaultBotStore, bot: BotRecord, team?: string | null)
   if (threadId) store.appendMessage(threadId, helperIntroMessage(bot, team));
 }
 
-/** The first message a new AgentCR7 says instead of its intro. */
+/** The first message a new NextAgentOS says instead of its intro. */
 export type DefaultBotIntro = (bot: BotRecord) => Omit<Message, "id" | "at">;
 
-/** A new AgentCR7, with its intro as its first message. On a Team Cloud it is its member's alone. */
+/** A new NextAgentOS, with its intro as its first message. On a Team Cloud it is its member's alone. */
 export function createDefaultBot(store: DefaultBotStore, options: { person?: string; team?: string | null; chief?: (id: string) => void; intro?: DefaultBotIntro; opened?: (bot: BotRecord) => void } = {}): BotRecord {
   const person = options.person?.trim().toLowerCase() ?? "";
   const taken = new Set(person ? [] : store.bots.map((bot) => bot.name.trim().toLowerCase()));
@@ -109,9 +109,9 @@ export function createDefaultBot(store: DefaultBotStore, options: { person?: str
   return bot;
 }
 
-/** Makes sure this place (no `person`) or this Team Cloud member has had its AgentCR7 once: the one it has, the new
- * install's own adopted, or a new one. A AgentCR7 that is gone is never made again. Two marked ones keep the oldest. A
- * place with no Chief of Staff at all gets AgentCR7 as its Chief, so someone keeps an eye on the day; one that has a
+/** Makes sure this place (no `person`) or this Team Cloud member has had its NextAgentOS once: the one it has, the new
+ * install's own adopted, or a new one. A NextAgentOS that is gone is never made again. Two marked ones keep the oldest. A
+ * place with no Chief of Staff at all gets NextAgentOS as its Chief, so someone keeps an eye on the day; one that has a
  * Chief keeps it. */
 /** `opened`: a new one, before anyone is told of it, so its person's main chat is theirs from its first frame. */
 export function ensureDefaultBot(store: DefaultBotStore, options: { dataDir: string; person?: string; team?: string | null; opened?: (bot: BotRecord) => void }): BotRecord | null {
@@ -144,14 +144,14 @@ function usedBot(store: Pick<Store, "messagesFor">, bot: BotRecord): boolean {
   return store.messagesFor(bot.threadId).some((message) => message.role === "user");
 }
 
-/** This place's own AgentCR7 that stays the AgentCR7 when another arrives by a move: the visible one the person already used. */
+/** This place's own NextAgentOS that stays the NextAgentOS when another arrives by a move: the visible one the person already used. */
 export function keptDefaultBot(store: Pick<Store, "bots" | "messagesFor">, arrivingId: string): BotRecord | undefined {
   return store.bots.find((bot) => bot.id !== arrivingId && bot.defaultBot && !defaultBotPerson(bot) && !bot.hidden && usedBot(store, bot));
 }
 
-/** A move brought this place's AgentCR7 from another computer. When nobody used the AgentCR7 this place had, the arriving
- * one becomes the one AgentCR7 here, and the one this place had becomes an ordinary bot (retireUnusedStarter archives it).
- * When this place's own AgentCR7 was used, it stays the AgentCR7, and the arriving one becomes an ordinary bot that can be
+/** A move brought this place's NextAgentOS from another computer. When nobody used the NextAgentOS this place had, the arriving
+ * one becomes the one NextAgentOS here, and the one this place had becomes an ordinary bot (retireUnusedStarter archives it).
+ * When this place's own NextAgentOS was used, it stays the NextAgentOS, and the arriving one becomes an ordinary bot that can be
  * deleted, named for the computer it came from so the two are told apart. */
 export function takeArrivingDefaultBot(store: Pick<Store, "bots" | "patchBot" | "messagesFor">, id: string, computer?: string): void {
   const arriving = store.bots.find((bot) => bot.id === id);
@@ -169,8 +169,8 @@ export function takeArrivingDefaultBot(store: Pick<Store, "bots" | "patchBot" | 
   if (!arriving.defaultBot || defaultBotPerson(arriving)) store.patchBot(id, { defaultBot: {} });
 }
 
-/** After a bot arrives by a move: the AgentCR7 this place made for itself (by id, from the ledger), once it is neither
- * the AgentCR7 nor the Chief and nobody has used it, is archived, so the move leaves one AgentCR7 and nothing of the
+/** After a bot arrives by a move: the NextAgentOS this place made for itself (by id, from the ledger), once it is neither
+ * the NextAgentOS nor the Chief and nobody has used it, is archived, so the move leaves one NextAgentOS and nothing of the
  * person's is lost. */
 export function retireUnusedStarter(store: Pick<Store, "bot" | "patchBot" | "messagesFor">, dataDir: string): void {
   const own = ledger(dataDir)[""];

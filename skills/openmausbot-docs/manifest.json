@@ -1,8 +1,8 @@
 {
   "id": "openmausbot-docs",
-  "name": "AgentCR7 Docs",
+  "name": "NextAgentOS Docs",
   "version": "0.1.0",
-  "description": "Answer how AgentCR7 itself is configured, from this install's files and the app's own docs.",
+  "description": "Answer how NextAgentOS itself is configured, from this install's files and the app's own docs.",
   "defaultEnabled": true,
   "triggerTerms": [
     "openmausbot",

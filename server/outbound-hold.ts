@@ -99,8 +99,8 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
           }
           return refuseOutbound(
             answer === "timeout"
-              ? "AgentCR7 did not send this: nobody answered the approval in time. Ask the user before trying again."
-              : "AgentCR7 did not send this: the user declined. Do not retry it; ask the user what they would like instead.",
+              ? "NextAgentOS did not send this: nobody answered the approval in time. Ask the user before trying again."
+              : "NextAgentOS did not send this: the user declined. Do not retry it; ask the user what they would like instead.",
           );
         }
         return { ok: true, approved: true };

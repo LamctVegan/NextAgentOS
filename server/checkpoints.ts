@@ -24,7 +24,7 @@ export const CHECKPOINTS_DIR = join(DATA_DIR, "checkpoints");
 const COMMIT_HASH = /^[0-9a-f]{40}$/;
 
 // What a checkpoint never carries, so a digest never lists it; categories follow Roo-Code's checkpoint excludes.
-const EXCLUDES = `# AgentCR7 checkpoint excludes — never snapshotted
+const EXCLUDES = `# NextAgentOS checkpoint excludes — never snapshotted
 .git/
 .svn/
 .hg/
@@ -193,9 +193,9 @@ function gitEnv(shadow: string, cwd: string): NodeJS.ProcessEnv {
   env.GIT_WORK_TREE = resolve(cwd);
   env.GIT_CONFIG_GLOBAL = join(shadow, "gitconfig");
   env.GIT_CONFIG_SYSTEM = join(shadow, "gitconfig_empty");
-  env.GIT_AUTHOR_NAME = "AgentCR7 Checkpoint";
+  env.GIT_AUTHOR_NAME = "NextAgentOS Checkpoint";
   env.GIT_AUTHOR_EMAIL = "checkpoint@openmausbot.local";
-  env.GIT_COMMITTER_NAME = "AgentCR7 Checkpoint";
+  env.GIT_COMMITTER_NAME = "NextAgentOS Checkpoint";
   env.GIT_COMMITTER_EMAIL = "checkpoint@openmausbot.local";
   return env;
 }
@@ -292,7 +292,7 @@ async function ensureShadow(cwd: string, env: NodeJS.ProcessEnv, shadow: string,
   mkdirSync(join(shadow, ".git", "info"), { recursive: true });
   writeFileSync(join(shadow, ".git", "info", "exclude"), EXCLUDES);
   // Cargo and other tools put caches outside target/ or build/; honour the standard CACHEDIR.TAG.
-  // AgentCR7: a Chrome/Edge/Chromium user-data folder (marked by its "Local State" JSON file) is gigabytes of caches, cookies
+  // NextAgentOS: a Chrome/Edge/Chromium user-data folder (marked by its "Local State" JSON file) is gigabytes of caches, cookies
   // and logins: snapshotting it outran the git timeout and left orphaned objects behind, so it is excluded like a cache.
   const tags = (await runGit(["ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", "**/CACHEDIR.TAG", "**/Local State"], cwd, env, signal)).split("\0");
   const cachePatterns = new Set<string>();

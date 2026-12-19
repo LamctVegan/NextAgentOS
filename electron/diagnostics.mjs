@@ -32,6 +32,7 @@ export const CREDENTIAL_ENV_NAMES = [
   "OMB_OPENAI_IMAGE_KEY",
   "OMB_CUSTOM_IMAGE_KEY",
   "OMB_GEMINI_IMAGE_KEY",
+  "OMB_AELLM_IMAGE_KEY",
   "OMB_OPENAI_LIVE_KEY",
   "OMB_TREG_KEY",
   "OMB_POSTIZ_API_KEY",
@@ -281,7 +282,7 @@ export function buildDiagnosticsReport({
   now = new Date().toISOString(),
 } = {}) {
   const lines = [];
-  lines.push("AgentCR7 diagnostics");
+  lines.push("NextAgentOS diagnostics");
   lines.push(`Generated: ${now}`);
   lines.push("");
   lines.push("## App");

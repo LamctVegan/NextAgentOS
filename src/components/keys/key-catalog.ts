@@ -47,7 +47,7 @@ export interface KeyTarget {
 export type KeyId =
   | "openai" | "anthropic" | "xai" | "openrouter" | "mistral" | "cerebras" | "groq" | "greenference" | "modelgo" | "meta" | "deepseek" | "opencodeGo" | "opencodeProviders"
   | "ollama" | "lmStudio" | "openaiCompat" | "liveCalls" | "liveKey" | "elevenlabs" | "fishAudio" | "geminiTts" | "box" | "vps" | "onePassword" | "composio" | "treg" | "postiz"
-  | "jev" | "openrouterHelper" | "workersAi" | "customDecider" | "imageOpenai" | "imageGemini" | "imageCustom";
+  | "jev" | "openrouterHelper" | "workersAi" | "customDecider" | "imageOpenai" | "imageGemini" | "imageCustom" | "imageAellm";
 
 export type KeyMark = { driverKind: string; preset?: ProviderIconPreset } | { icon: LucideIcon };
 
@@ -212,6 +212,10 @@ export const KEY_CATALOG: readonly KeyEntry[] = [
     words: ["image", "images", "pictures", "avatar", "custom"], mark: { icon: Fingerprint }, kind: "elsewhere",
     opens: "imageGeneration", whereKey: "keys.where.imageGeneration",
     status: (config) => flag(config.savedKeys?.customImageApiKey ?? { configured: config.imageGen?.customKeyConfigured === true }) },
+  { id: "imageAellm", section: "helpers", labelKey: "keys.label.imageAellm", purposeKey: "keys.purpose.imageAellm", name: "aellm", env: ["OMB_AELLM_IMAGE_KEY"],
+    words: ["image", "images", "pictures", "aellm"], mark: { icon: Image }, kind: "elsewhere",
+    opens: "imageGeneration", whereKey: "keys.where.imageGeneration",
+    status: (config) => flag(config.savedKeys?.aellmImageApiKey ?? { configured: config.imageGen?.aellmConfigured === true }) },
 ];
 
 export function keyEntry(id: KeyId): KeyEntry {

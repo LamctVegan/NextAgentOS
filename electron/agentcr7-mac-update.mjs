@@ -1,12 +1,12 @@
-// AgentCR7: bản Mac chỉ được ký tạm (không có tài khoản nhà phát triển Apple), mà Squirrel.Mac chỉ cài bản mới khi app
-// có chữ ký thật, nên app Mac không tự cập nhật được. Thay vào đó, app tự xem trang phát hành Dzungdaika/AgentCR7:
+// NextAgentOS: bản Mac chỉ được ký tạm (không có tài khoản nhà phát triển Apple), mà Squirrel.Mac chỉ cài bản mới khi app
+// có chữ ký thật, nên app Mac không tự cập nhật được. Thay vào đó, app tự xem trang phát hành LamctVegan/NextAgentOS:
 // có bản mới hơn kèm file .dmg đúng loại chip thì hỏi người dùng, bấm "Tải về" là mở link file đó trong trình duyệt.
 // Chỉ chạy trên macOS, ở bản đóng gói không có app-update.yml (bản có app-update.yml đã tự cập nhật qua updater.mjs).
 // Không import "electron": main.mjs đưa app/dialog/shell/net vào, để kiểm thử được bằng node --test.
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const MAC_UPDATE_REPO = "Dzungdaika/AgentCR7";
+export const MAC_UPDATE_REPO = "LamctVegan/NextAgentOS";
 export const MAC_RELEASES_API = `https://api.github.com/repos/${MAC_UPDATE_REPO}/releases?per_page=15`;
 const FIRST_LOOK_MS = 20_000;
 const LOOK_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -32,9 +32,9 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-/** Tên file .dmg cho loại chip của máy (bản dựng đặt tên AgentCR7-<phiên bản>-<arm64|x64>.dmg). */
+/** Tên file .dmg cho loại chip của máy (bản dựng đặt tên NextAgentOS-<phiên bản>-<arm64|x64>.dmg). */
 export function dmgName(version, arch) {
-  return `AgentCR7-${version}-${arch === "arm64" ? "arm64" : "x64"}.dmg`;
+  return `NextAgentOS-${version}-${arch === "arm64" ? "arm64" : "x64"}.dmg`;
 }
 
 /**
@@ -60,15 +60,15 @@ export function newestMacInstaller(releases, { current, arch }) {
 export function macUpdateText(language, version, current) {
   if (String(language ?? "").toLowerCase().startsWith("vi")) {
     return {
-      message: `Đã có AgentCR7 ${version} cho máy Mac`,
-      detail: `Máy đang chạy bản ${current}. Bấm "Tải về" để tải file cài.\n\nTải xong: thoát AgentCR7 (Cmd + Q), mở file vừa tải, kéo AgentCR7 vào Applications và chọn "Thay thế". Bot và dữ liệu vẫn giữ nguyên.`,
+      message: `Đã có NextAgentOS ${version} cho máy Mac`,
+      detail: `Máy đang chạy bản ${current}. Bấm "Tải về" để tải file cài.\n\nTải xong: thoát NextAgentOS (Cmd + Q), mở file vừa tải, kéo NextAgentOS vào Applications và chọn "Thay thế". Bot và dữ liệu vẫn giữ nguyên.`,
       download: "Tải về",
       later: "Để sau",
     };
   }
   return {
-    message: `AgentCR7 ${version} is available for Mac`,
-    detail: `This Mac runs ${current}. Choose Download to get the installer.\n\nWhen it has downloaded: quit AgentCR7 (Cmd + Q), open the file, drag AgentCR7 to Applications and choose Replace. Your bots and data stay as they are.`,
+    message: `NextAgentOS ${version} is available for Mac`,
+    detail: `This Mac runs ${current}. Choose Download to get the installer.\n\nWhen it has downloaded: quit NextAgentOS (Cmd + Q), open the file, drag NextAgentOS to Applications and choose Replace. Your bots and data stay as they are.`,
     download: "Download",
     later: "Later",
   };
@@ -101,7 +101,7 @@ export function startMacUpdateNotice({ app, dialog, shell, net, language = () =>
   const current = parts(env[PRETEND_VERSION_ENV]) ? String(env[PRETEND_VERSION_ENV]).replace(/^v/i, "") : app.getVersion();
   const record = askedRecord(join(app.getPath("userData"), "agentcr7-mac-update.json"));
   const fetchJson = async (url) => {
-    const response = await net.fetch(url, { headers: { Accept: "application/vnd.github+json", "User-Agent": "AgentCR7" } });
+    const response = await net.fetch(url, { headers: { Accept: "application/vnd.github+json", "User-Agent": "NextAgentOS" } });
     if (!response.ok) throw new Error(`GitHub ${response.status}`);
     return response.json();
   };

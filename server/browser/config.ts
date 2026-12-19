@@ -22,9 +22,9 @@ export type BrowserEngineKind = "agent-browser" | "chrome";
 export const browserEngineConfigSchema = z.object({
   attachCdpUrl: z.string().trim().max(2048).refine((value) => value === "" || isValidCdpTarget(value),
     { message: "browserEngine.attachCdpUrl must be a CDP port (1-65535) or an http(s)/ws(s) URL" }).optional(),
-  idleTimeoutMinutes: z.number().int().min(1).max(60).optional(), // an unused browser closes after this; 10 when unset, 3 on AgentCR7 Cloud
+  idleTimeoutMinutes: z.number().int().min(1).max(60).optional(), // an unused browser closes after this; 10 when unset, 3 on NextAgentOS Cloud
   egress: browserEgressConfigSchema.optional(),
-  /** "chrome" runs the bots' browsers on AgentCR7's own Chrome driver, the default; "agent-browser" selects the legacy CLI engine. */
+  /** "chrome" runs the bots' browsers on NextAgentOS's own Chrome driver, the default; "agent-browser" selects the legacy CLI engine. */
   engine: z.enum(["agent-browser", "chrome"]).optional(),
 });
 

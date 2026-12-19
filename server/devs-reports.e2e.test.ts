@@ -1,4 +1,4 @@
-// AgentCR7: this feature is turned off for good (DEVS_OFF / ANALYTICS_OFF), so its tests are skipped on purpose; server/devs-off.test.ts checks that it stays off.
+// NextAgentOS: this feature is turned off for good (DEVS_OFF / ANALYTICS_OFF), so its tests are skipped on purpose; server/devs-off.test.ts checks that it stays off.
 // @devs end to end: a fixture server with the synthetic Claude CLI and a fake MausBot team endpoint on loopback. A
 // message that tags @devs sends exactly one report, with the bot's report_bug summary or, when the bot never calls it,
 // with the server's own facts; secrets are masked, the conversation itself never goes, and the person sees the line.

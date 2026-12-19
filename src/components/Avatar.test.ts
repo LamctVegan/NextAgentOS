@@ -115,7 +115,7 @@ describe("BotAvatar's two avatar outcomes", () => {
     expect(markup).toContain("<svg");
   });
 
-  it("renders the animated AgentCR7 fist mascot matching each bot's color by default, and switches to the SVG mascot when avatarCrop is mascot", () => {
+  it("renders the animated NextAgentOS fist mascot matching each bot's color by default, and switches to the SVG mascot when avatarCrop is mascot", () => {
     const defaultMarkup = renderBot({ color: "chrome", defaultBot: {} });
     expect(defaultMarkup).toContain(`src="${DEFAULT_ANIMATED_MASCOT_URL}"`);
     expect(defaultMarkup).not.toContain("<svg");

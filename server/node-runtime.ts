@@ -294,7 +294,7 @@ async function writeAll(handle: FileHandle, chunk: Uint8Array): Promise<void> {
 }
 
 function httpRefusal(status: number): PortableNodeInstallError {
-  if (status === 404 || status === 410) return Object.assign(new PortableNodeInstallError(`This version of ${NODE_NAME} is no longer available to download. Update AgentCR7, then try again.`), userErrorFields(userError("serverError.install.versionGone", { name: NODE_NAME })));
+  if (status === 404 || status === 410) return Object.assign(new PortableNodeInstallError(`This version of ${NODE_NAME} is no longer available to download. Update NextAgentOS, then try again.`), userErrorFields(userError("serverError.install.versionGone", { name: NODE_NAME })));
   if (status === 403 || status === 429) return Object.assign(new PortableNodeInstallError("The download site is limiting downloads right now. Try again in a few minutes."), userErrorFields(userError("serverError.install.downloadLimited")));
   if (status >= 500) return Object.assign(new PortableNodeInstallError(`${NODE_NAME}'s download site isn't answering right now. Try again later.`), userErrorFields(userError("serverError.install.siteNotAnswering", { name: NODE_NAME })));
   return Object.assign(new PortableNodeInstallError(`${NODE_NAME} couldn't be downloaded. Check the internet connection and try again.`), userErrorFields(userError("serverError.install.downloadFailed", { name: NODE_NAME })));
@@ -497,7 +497,7 @@ async function realFolder(path: string): Promise<void> {
     return;
   }
   if (!info.isDirectory()) {
-    throw Object.assign(new PortableNodeInstallError(`AgentCR7's folder for ${NODE_NAME} is not a plain folder (${path}), so nothing was changed. Move it away, then try again.`), userErrorFields(userError("serverError.install.notPlainFolder", { name: NODE_NAME, path })));
+    throw Object.assign(new PortableNodeInstallError(`NextAgentOS's folder for ${NODE_NAME} is not a plain folder (${path}), so nothing was changed. Move it away, then try again.`), userErrorFields(userError("serverError.install.notPlainFolder", { name: NODE_NAME, path })));
   }
 }
 

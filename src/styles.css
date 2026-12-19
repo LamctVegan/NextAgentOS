@@ -748,7 +748,7 @@
    4.5:1 (pnpm check:contrast).
    ───────────────────────────────────────────────────────────────────────── */
 [data-skin="daylight"] {
-  /* AgentCR7: skin sáng mang màu CR7 (xanh ngọc đậm, nền xanh xám nhạt, chữ Inter, bo góc mềm hơn bản gốc). */
+  /* NextAgentOS: skin sáng mang màu CR7 (xanh ngọc đậm, nền xanh xám nhạt, chữ Inter, bo góc mềm hơn bản gốc). */
   --code-color-scheme: light;
   --color-app: #fbfcfe;           /* the thread */
   --color-panel: #eef3f8;         /* sidebar */
@@ -3652,7 +3652,7 @@ button:disabled.bg-danger {
   animation: none !important;
 }
 
-/* ── AgentCR7: chất CR7 đậm hơn trên skin sáng ─────────────────────────────
+/* ── NextAgentOS: chất CR7 đậm hơn trên skin sáng ─────────────────────────────
    Thanh bên nền xanh navy như nền logo CR7, chữ sáng; dòng đang chọn có vạch xanh ngọc;
    nút chính và ô soạn tin mang màu xanh ngọc thay cho đen/xám của bản gốc.
    ───────────────────────────────────────────────────────────────────────── */

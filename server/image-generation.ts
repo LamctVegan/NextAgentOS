@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { IMAGE_DEFAULT_MODELS, IMAGE_PROVIDERS, looksLikeApiKey, supportsImageComplexity, normalizeImageGenerationUrl, type ImageGenerationConfig, type ImageProvider } from "../shared/image-generation.ts";
 import { decodeGeneratedImage } from "./generated-image.ts";
+import { AELLM_API, aellmImageFetch } from "./aellm-images.ts";
 
 export const IMAGE_GENERATION_TIMEOUT_MS = 120_000;
 const MAX_UPSTREAM_RESPONSE_BYTES = 15 * 1024 * 1024;
@@ -119,6 +120,13 @@ const PROVIDERS: Record<ImageProvider, {
     key: (cfg) => cfg.imageGen?.customApiKey,
     url: (cfg) => `${customImageUrl(cfg)}/images/generations`,
     body: (request) => ({ response_format: "b64_json", size: OPENAI_SIZES[request.aspect ?? "1:1"], n: 1 }),
+  },
+  aellm: {
+    name: "aellm",
+    missing: "Add an aellm API key first",
+    key: (cfg) => cfg.imageGen?.aellmKey,
+    url: () => `${AELLM_API}/v1/images`,
+    body: (request) => ({ ratio: request.aspect ?? "1:1", n: 1 }),
   },
 };
 
@@ -268,12 +276,14 @@ export async function generateImageWith(
   const cancelled = () => cancel?.aborted === true && !timeoutSignal.aborted;
   const send = async (payload: Record<string, unknown>): Promise<Response> => {
     try {
+      const signal = cancel ? AbortSignal.any([timeoutSignal, cancel]) : timeoutSignal;
+      if (slot.provider === "aellm") return await aellmImageFetch(fetchImpl, { headers, body: JSON.stringify(payload), signal });
       return await fetchImpl(url, {
         method: "POST",
         headers,
         body: edit ? multipart(payload, edit) : JSON.stringify(payload),
         redirect: "error",
-        signal: cancel ? AbortSignal.any([timeoutSignal, cancel]) : timeoutSignal,
+        signal,
       });
     } catch (error) {
       if (cancelled()) fail("Image generation was cancelled", 409);

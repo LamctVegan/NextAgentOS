@@ -11,12 +11,13 @@ import { Select } from "./Select";
 import { productName } from "@/lib/brand";
 
 const PROVIDER_LABEL: Record<ImageProvider, string> = {
-  openai: "OpenAI", xai: "Grok (xAI)", gemini: "Gemini", openrouter: "OpenRouter", custom: "Custom",
+  openai: "OpenAI", xai: "Grok (xAI)", gemini: "Gemini", openrouter: "OpenRouter", custom: "Custom", aellm: "aellm",
 };
 const OWN_KEYS = {
   openai: { credential: "openaiImageApiKey", patch: (key: string) => ({ imageGen: { key } }), label: "imageGen.key.openai" },
   gemini: { credential: "geminiImageApiKey", patch: (key: string) => ({ imageGen: { geminiKey: key } }), label: "imageGen.key.gemini" },
   custom: { credential: "customImageApiKey", patch: (key: string) => ({ imageGen: { customApiKey: key } }), label: "imageGen.key.custom" },
+  aellm: { credential: "aellmImageApiKey", patch: (key: string) => ({ imageGen: { aellmKey: key } }), label: "imageGen.key.aellm" },
 } as const satisfies Partial<Record<ImageProvider, { credential: string; patch: (key: string) => object; label: LocaleKey }>>;
 const SHARED_KEYS = {
   xai: { label: "imageGen.key.xai", note: "imageGen.key.sharedXai" },
@@ -24,7 +25,7 @@ const SHARED_KEYS = {
 } as const satisfies Partial<Record<ImageProvider, { label: LocaleKey; note: LocaleKey }>>;
 const KEY_URL: Partial<Record<ImageProvider, string>> = {
   openai: "https://platform.openai.com/api-keys", gemini: "https://aistudio.google.com/apikey",
-  xai: "https://console.x.ai", openrouter: "https://openrouter.ai/keys",
+  xai: "https://console.x.ai", openrouter: "https://openrouter.ai/keys", aellm: "https://aellm.store/",
 };
 
 type Slot = "primary" | "fallback";
@@ -52,6 +53,7 @@ function keyConfigured(status: ImageGenStatus | undefined, provider: ImageProvid
   if (provider === "xai") return status?.xaiConfigured === true;
   if (provider === "gemini") return status?.geminiConfigured === true;
   if (provider === "openrouter") return status?.openrouterConfigured === true;
+  if (provider === "aellm") return status?.aellmConfigured === true;
   return status?.customKeyConfigured === true;
 }
 
@@ -96,7 +98,8 @@ export function ImageGenerationSettings() {
     return void save({ imageGen: { [slot]: { provider }, ...(hidesBackup ? { fallback: null } : {}) } });
   };
 
-  const providers = [primary.provider, ...(fallback ? [fallback.provider] : [])].filter((provider, index, all) => all.indexOf(provider) === index);
+  // aellm's card is always last, so its key can be saved before it is chosen.
+  const providers = [...new Set([primary.provider, ...(fallback ? [fallback.provider] : [])].filter((provider) => provider !== "aellm")), "aellm" as const];
 
   const statusText = status?.ready
     ? primary.configured
@@ -148,7 +151,8 @@ export function ImageGenerationSettings() {
         </SettingsRows>
       </SettingsGroup>
 
-      {providers.map((provider) => <ProviderKeyCard key={provider} provider={provider} status={status} />)}
+      {providers.map((provider) => <ProviderKeyCard key={provider} provider={provider} status={status}
+        onKeySaved={provider === "aellm" && primary.provider !== "aellm" ? () => chooseProvider("primary", "aellm") : undefined} />)}
     </>
   );
 }
@@ -255,7 +259,7 @@ function ModelRow({ slot, slotLabel, provider, model, openrouterModels, disabled
   );
 }
 
-function ProviderKeyCard({ provider, status }: { provider: ImageProvider; status: ImageGenStatus | undefined }) {
+function ProviderKeyCard({ provider, status, onKeySaved }: { provider: ImageProvider; status: ImageGenStatus | undefined; onKeySaved?: () => void }) {
   const { dispatch } = useStore();
   const [value, setValue] = useState("");
   const [url, setUrl] = useState<string | null>(null);
@@ -268,7 +272,7 @@ function ProviderKeyCard({ provider, status }: { provider: ImageProvider; status
   const verdict = tested?.models === models ? tested : null;
   const setVerdict = (next: { ok: boolean; text: string } | null) => setTested(next && { ...next, models });
   const configured = keyConfigured(status, provider);
-  const own = provider === "openai" || provider === "gemini" || provider === "custom" ? OWN_KEYS[provider] : null;
+  const own = provider === "openai" || provider === "gemini" || provider === "custom" || provider === "aellm" ? OWN_KEYS[provider] : null;
   const shared = provider === "xai" || provider === "openrouter" ? SHARED_KEYS[provider] : null;
   const customUrl = url ?? status?.customUrl ?? "";
 
@@ -280,8 +284,10 @@ function ProviderKeyCard({ provider, status }: { provider: ImageProvider; status
       dispatch({ type: "configStatus", config: await work() });
       setValue("");
       setUrl(null);
+      return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -291,7 +297,7 @@ function ProviderKeyCard({ provider, status }: { provider: ImageProvider; status
     return window.ogb?.setCredential && own
       ? window.ogb.setCredential(own.credential, key)
       : api("/api/config", { method: "PUT", body: JSON.stringify(own!.patch(key)) });
-  });
+  }).then((saved) => { if (saved && key) onKeySaved?.(); });
   const saveUrl = () => run(async () => {
     const normalized = customUrl.trim() ? normalizeImageGenerationUrl(customUrl.trim()) : "";
     return api("/api/config", { method: "PUT", body: JSON.stringify({ imageGen: { customUrl: normalized } }) });

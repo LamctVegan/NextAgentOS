@@ -835,7 +835,7 @@ export function buildOfficePlan<T extends OfficeBotInput>(
 export function overviewCameraForFloor(floor: OfficeFloorBounds): OfficeCameraPose {
   const span = Math.max(floor.width, floor.depth);
   const distance = Math.max(12, span * 0.86);
-  // AgentCR7: góc máy truyền hình, đứng ở đường biên dài nhìn ngang sân, khán đài làm nền phía sau.
+  // NextAgentOS: góc máy truyền hình, đứng ở đường biên dài nhìn ngang sân, khán đài làm nền phía sau.
   return {
     target: { x: floor.centerX, y: 0.5, z: floor.centerZ },
     position: {

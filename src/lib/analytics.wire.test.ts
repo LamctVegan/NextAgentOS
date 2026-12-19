@@ -1,4 +1,4 @@
-// AgentCR7: analytics are turned off for good (ANALYTICS_OFF), so this wire test is skipped on purpose; server/devs-off.test.ts checks they stay off.
+// NextAgentOS: analytics are turned off for good (ANALYTICS_OFF), so this wire test is skipped on purpose; server/devs-off.test.ts checks they stay off.
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url":"https://tenant-secret.mausbot.cloud/rooms/ROOM-ID-777?share-computer=COMPUTER-ID-123&utm_source=newsletter","settings":{"disableJavaScriptFileLoading":true,"disableJavaScriptEvaluation":true,"disableCSSFileLoading":true,"disableIframePageLoading":true}}
 // The real posthog-js behind a recording network stub. One flow: posthog-js is a single instance per process.

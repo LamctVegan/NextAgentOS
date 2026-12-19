@@ -18,22 +18,22 @@ export function authConfigUseLine(toolkit: string, choice: AuthConfigChoice): st
 }
 
 const MANAGED_NOTE = (toolkit: string) =>
-  `AgentCR7 note: ${toolkit} has no Composio-managed sign-in, so it needs the person's own OAuth app, which `
-  + "AgentCR7's built-in connected apps cannot use. Tell the person: add their own Composio project key in "
-  + `Settings → AI → Other services (the project that has their ${toolkit} auth config); AgentCR7 then picks that auth config up `
+  `NextAgentOS note: ${toolkit} has no Composio-managed sign-in, so it needs the person's own OAuth app, which `
+  + "NextAgentOS's built-in connected apps cannot use. Tell the person: add their own Composio project key in "
+  + `Settings → AI → Other services (the project that has their ${toolkit} auth config); NextAgentOS then picks that auth config up `
   + `on its own, and they connect ${toolkit} again. Do not retry this call.`;
 
 function selfHostedNote(toolkit: string, ready: ToolkitSession | Error): string {
-  if (ready instanceof Error) return `AgentCR7 note: ${ready.message} Tell the person this. Do not retry this call.`;
+  if (ready instanceof Error) return `NextAgentOS note: ${ready.message} Tell the person this. Do not retry this call.`;
   if (ready.choice) {
-    return `AgentCR7 note: ${toolkit} has no Composio-managed sign-in. ${authConfigUseLine(toolkit, ready.choice)} `
+    return `NextAgentOS note: ${toolkit} has no Composio-managed sign-in. ${authConfigUseLine(toolkit, ready.choice)} `
       + `Call COMPOSIO_MANAGE_CONNECTIONS with toolkits ["${toolkit}"] to show the person a card that connects it, then `
       + "end the turn. Do not retry this call before that.";
   }
-  const unread = ready.readError ? ` AgentCR7 could not read their auth configs just now (Composio said: ${ready.readError}).` : "";
-  return `AgentCR7 note: ${toolkit} has no Composio-managed sign-in, so it needs an auth config with the person's own `
+  const unread = ready.readError ? ` NextAgentOS could not read their auth configs just now (Composio said: ${ready.readError}).` : "";
+  return `NextAgentOS note: ${toolkit} has no Composio-managed sign-in, so it needs an auth config with the person's own `
     + `OAuth app in their Composio project, and there is no enabled one for ${toolkit}.${unread} Tell them to create one `
-    + "(Auth Configs → Create in their Composio project, with their app's client ID and secret); AgentCR7 then uses "
+    + "(Auth Configs → Create in their Composio project, with their app's client ID and secret); NextAgentOS then uses "
     + `it on its own, and they connect ${toolkit} again. Do not retry this call.`;
 }
 

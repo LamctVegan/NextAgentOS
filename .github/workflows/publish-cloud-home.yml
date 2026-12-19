@@ -1,21 +1,6 @@
 name: Publish Cloud Home Image
 
 on:
-  push:
-    branches:
-      - main
-      - viethoang
-    paths:
-      - "Dockerfile"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "server/**"
-      - "shared/**"
-      - "src/**"
-      - "skills/**"
-      - "deploy/fly/**"
-      - "scripts/**"
-      - ".github/workflows/publish-cloud-home.yml"
   workflow_dispatch:
     inputs:
       grok_version:
@@ -31,7 +16,7 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout AgentCR7 repository
+      - name: Checkout NextAgentOS repository
         uses: actions/checkout@v4
 
       - name: Free runner disk space and ensure swap for Vite bundle
