@@ -112,7 +112,7 @@ export function ImageGenerationSettings() {
     : t("imageGen.status.notReady");
   return (
     <>
-      <SettingsGroup label={t("settings.ai.images")} block="images"
+      <SettingsGroup block="images"
         description={<>{t("imageGen.introShort")}{" "}<LearnMore onClick={() => setMore((open) => !open)} /></>}
         footnote={<span role="status" data-testid="image-gen-status" className="inline-flex items-center">
           {status?.ready ? <StatusDot tone={primary.configured ? "success" : "warning"} /> : <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}

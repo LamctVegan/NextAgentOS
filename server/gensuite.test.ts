@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-import { awaitGensuiteVideo, GENSUITE_API, gensuiteImageFetch } from "./gensuite.ts";
+import { awaitGensuiteVideo, GENSUITE_API, gensuiteImageFetch, submitGensuiteVideo } from "./gensuite.ts";
 import { createVideoToolRoutes, VIDEO_MESSAGES } from "./routes/video-tools.ts";
 import { readReferenceImage } from "./reference-images.ts";
 
@@ -76,7 +76,7 @@ describe("Gensuite videos", () => {
     };
 
     expect((await call({ prompt: "a swan" }, "a", false)).status).toBe(403);
-    expect((await call({ prompt: "a swan", durationSeconds: 30 })).status).toBe(400);
+    expect((await call({ prompt: "a swan", durationSeconds: 8 })).status).toBe(400);
     expect(await call({ prompt: "a swan" })).toEqual({ status: 202, body: { text: VIDEO_MESSAGES.pending("v1") } });
     expect((await call({ prompt: "another" })).status).toBe(429);
     expect((await call({ jobId: "v1" }, "other")).status).toBe(404);
@@ -84,6 +84,20 @@ describe("Gensuite videos", () => {
     expect(park).toHaveBeenCalledWith("a:t", Buffer.from("mp4"));
     expect(calls.filter((made) => made.url === `${GENSUITE_API}/videos`)).toHaveLength(1);
     expect(daily.settle).toHaveBeenCalledExactlyOnceWith(true);
+  });
+});
+
+describe("Gensuite refusals", () => {
+  const video = { prompt: "p", model: "veo3", aspect: "16:9", durationSeconds: 8 } as const;
+  const refuse = (error: string) => fake({ [`${GENSUITE_API}/videos`]: [Response.json({ error, message: "secret link" }, { status: 403 })] }).fetchImpl;
+
+  it("says why in our words", async () => {
+    await expect(submitGensuiteVideo(refuse("TIER_UPGRADE_REQUIRED"), "k", video, signal()))
+      .rejects.toThrow("Gensuite refused the video (HTTP 403: this model or feature needs a higher Gensuite plan than the account of this key has)");
+  });
+
+  it("passes on nothing Gensuite wrote", async () => {
+    await expect(submitGensuiteVideo(refuse("toString"), "k", video, signal())).rejects.toThrow(/\(HTTP 403\)$/);
   });
 });
 

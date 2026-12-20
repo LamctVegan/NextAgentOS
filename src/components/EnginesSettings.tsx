@@ -486,7 +486,7 @@ function SimpleEngines({ rows, isReady, renderEngine, more, accountsOnly = false
       onToggle={() => setOpened(open ? null : instance.instanceId)}>{renderEngine(instance, true)}</ProviderRow>;
   };
   return (
-    <SettingsGroup label={t("settings.ai.providers")} actions={<RefreshEngines />}>
+    <SettingsGroup label={accountsOnly ? t("settings.ai.providers") : undefined} actions={<RefreshEngines />}>
       <SettingsRows icons>
         {featured.map((instance) => row(instance, false))}
         {others.length + hidden.length > 0 && (

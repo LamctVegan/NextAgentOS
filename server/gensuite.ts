@@ -23,7 +23,29 @@ const GPT_IMAGE_2_RATIOS: Record<string, string> = { "16:9": "3:2", "4:3": "3:2"
 export interface GensuiteImage { bytes: Buffer; mime: string }
 const dataUrl = (image: GensuiteImage) => `data:${image.mime};base64,${image.bytes.toString("base64")}`;
 
-const refused = (status: number) => new Response(null, { status });
+// Gensuite's documented error codes, in our words: its own message is never passed on.
+const REFUSALS: Readonly<Record<string, string>> = {
+  // Sent when an admin has switched a model off.
+  FORBIDDEN: "Gensuite has this switched off or not allowed, often the chosen model, so try another model. It is not about the prompt or pictures",
+  TIER_UPGRADE_REQUIRED: "this model or feature needs a higher Gensuite plan than the account of this key has",
+  INSUFFICIENT_CREDITS: "the Gensuite account does not have enough credits",
+  AUTH_REQUIRED: "Gensuite received no API key",
+  INVALID_API_KEY: "the Gensuite API key is wrong or was revoked",
+  RATE_LIMITED: "too many requests this minute, so wait a little",
+  CONCURRENT_LIMIT_REACHED: "too many Gensuite jobs are running at once, so wait for one to finish",
+  MODEL_UNAVAILABLE: "the model is temporarily unavailable at Gensuite",
+  GENERATION_FAILED: "the model could not generate this request, so change the prompt or pictures",
+};
+
+/** Why Gensuite refused, when it gave a documented code. */
+async function refusalReason(response: Response): Promise<string | undefined> {
+  const body: unknown = await response.json().catch(() => null);
+  const code = (body as { error?: unknown } | null)?.error;
+  return typeof code === "string" && Object.hasOwn(REFUSALS, code) ? REFUSALS[code] : undefined;
+}
+
+export const GENSUITE_REASON_HEADER = "x-omb-refusal";
+const refused = (status: number, reason?: string) => new Response(null, { status, ...(reason && { headers: { [GENSUITE_REASON_HEADER]: reason } }) });
 const bearer = (key: string) => ({ authorization: `Bearer ${key}`, "content-type": "application/json" });
 
 /** Security invariant: a link a job returns is fetched only over HTTPS to a named host, at every redirect, and never
@@ -76,7 +98,7 @@ export async function gensuiteImageFetch(
     signal,
   });
   // Only the submit's status is passed on: 401/402/403/429 tell the caller that nothing was started.
-  if (!submitted.ok) return refused(submitted.status);
+  if (!submitted.ok) return refused(submitted.status, await refusalReason(submitted));
   const job = imageSubmittedSchema.parse(await submitted.json());
   for (;;) {
     const polled = await fetchImpl(`${GENSUITE_API}/images/${job.jobId}`, { headers: bearer(key), redirect: "error", signal });
@@ -130,8 +152,8 @@ export async function submitGensuiteVideo(fetchImpl: typeof fetch, key: string, 
     signal,
   });
   if (!response.ok) {
-    await response.body?.cancel().catch(() => undefined);
-    throw Object.assign(new Error(`Gensuite refused the video (HTTP ${response.status})`), { status: response.status });
+    const reason = await refusalReason(response);
+    throw Object.assign(new Error(`Gensuite refused the video (HTTP ${response.status}${reason ? `: ${reason}` : ""})`), { status: response.status });
   }
   return videoSubmittedSchema.parse(await response.json()).items[0]!.id;
 }

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { IMAGE_DEFAULT_MODELS, IMAGE_PROVIDERS, looksLikeApiKey, supportsImageComplexity, normalizeImageGenerationUrl, type ImageGenerationConfig, type ImageProvider } from "../shared/image-generation.ts";
 import { decodeGeneratedImage } from "./generated-image.ts";
 import { AELLM_API, aellmImageFetch } from "./aellm-images.ts";
-import { GENSUITE_API, gensuiteImageFetch } from "./gensuite.ts";
+import { GENSUITE_API, GENSUITE_REASON_HEADER, gensuiteImageFetch } from "./gensuite.ts";
 
 export const IMAGE_GENERATION_TIMEOUT_MS = 120_000;
 const MAX_UPSTREAM_RESPONSE_BYTES = 15 * 1024 * 1024;
@@ -350,7 +350,9 @@ export async function generateImageWith(
   if (!response.ok) {
     await response.body?.cancel().catch(() => undefined);
     // Upstream errors can repeat authorization headers or signed URLs: return only the provider and status, never the body.
-    fail(`${provider.name} image generation failed (HTTP ${response.status}, model ${slot.model})`, response.status === 401 ? 401 : 502,
+    // Only the Gensuite adapter writes this header; another provider's could say anything.
+    const reason = slot.provider === "gensuite" ? response.headers.get(GENSUITE_REASON_HEADER) : null;
+    fail(`${provider.name} image generation failed (HTTP ${response.status}, model ${slot.model}${reason ? `: ${reason}` : ""})`, response.status === 401 ? 401 : 502,
       NOT_STARTED_STATUSES.has(response.status));
   }
 

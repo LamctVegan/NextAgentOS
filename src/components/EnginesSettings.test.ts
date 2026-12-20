@@ -452,7 +452,7 @@ describe("Settings → AI in Simple mode", () => {
       engine("kimi", "kimiAgent", false),
     ];
     const html = simple();
-    expect(html).toContain(">Providers</h3>");
+    expect(html).not.toContain(">Providers</h3>"); // the AI page titles it on its fold row
     expect(rows(html)).toEqual(["claude", "codex"]);
     expect(html).toMatch(/data-simple-engine="claude"[\s\S]*?>Manage<\/button>/);
     expect(html).toMatch(/data-simple-engine="codex"[\s\S]*?>Set up<\/button>/);

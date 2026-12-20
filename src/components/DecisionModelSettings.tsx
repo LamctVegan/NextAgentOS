@@ -277,7 +277,7 @@ export function DecisionModelSettings() {
         : t("decider.status.notConnected");
   return (
     <>
-      <SettingsGroup label={t("settings.ai.routing")} block="routing"
+      <SettingsGroup block="routing"
         description={<>{t("decider.introShort")}{" "}<LearnMore onClick={() => setMore(!more)} /></>}>
         {more && <p data-decider-more="" className="px-4 text-[12px] leading-4 text-ink-secondary">{t("decider.intro")}</p>}
         <SettingsRows>

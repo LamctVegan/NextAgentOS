@@ -30,7 +30,7 @@ export const VIDEO_MESSAGES = {
 const newVideoSchema = z.object({
   prompt: z.string().trim().min(1).max(VIDEO_PROMPT_MAX_CHARS),
   aspect: z.enum(["16:9", "9:16"]).default("16:9"),
-  model: z.enum(["veo3", "muse"]).default("veo3"),
+  model: z.enum(["muse", "veo3"]).default("muse"),
   durationSeconds: z.number().int().optional(),
   startImage: z.string().trim().min(1).max(1000).optional(),
   endImage: z.string().trim().min(1).max(1000).optional(),

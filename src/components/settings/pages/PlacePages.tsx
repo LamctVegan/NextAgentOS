@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
@@ -117,34 +117,48 @@ function useConnectedAppCount(): number | null {
   return count;
 }
 
+/** A part of the AI page folded to one row; a search or a link to `anchor` opens it. */
+function FoldSection({ id, anchor, title, value, children }: { id: string; anchor: string; title: string; value?: string; children: ReactNode }) {
+  const { anchor: asked } = useSettingsShell();
+  const [open, setOpen] = useState(asked === anchor);
+  useEffect(() => { if (asked === anchor) setOpen(true); }, [asked, anchor]);
+  return <>
+    <SettingsGroup block={`${anchor}-fold`}>
+      <SettingsRows>
+        <SettingsFoldRow id={id} title={title} value={value} open={open} onToggle={() => setOpen(!open)} />
+      </SettingsRows>
+    </SettingsGroup>
+    {open && children}
+  </>;
+}
+
 export function AiPage() {
-  const { ctx, anchor } = useSettingsShell();
+  const { anchor } = useSettingsShell();
   const [more, setMore] = useState(false);
-  // Simple ends after Providers: Other services is one closed fold row, so the page fits one window.
-  const [services, setServices] = useState(ctx.advanced || anchor === "ai-keys");
-  // A key asked for by search or a link opens Other services whatever the fold says.
-  const shown = ctx.advanced || services || anchor === "ai-keys";
   const count = KEY_SECTIONS.filter((section) => section.id !== "ai").length;
   return <>
     <AdminOnly>
-      <div data-settings-block="providers" className="flex scroll-mt-4 flex-col gap-6">
-        <EnginesSettings simple more={{ id: "ai-more", open: more, onToggle: () => setMore((open) => !open) }} />
-      </div>
-      {!ctx.advanced && (
-        <SettingsGroup block="ai-keys-fold">
-          <SettingsRows>
-            <SettingsFoldRow id="ai-other-services" title={t("settings.ai.otherServices")} value={String(count)} open={shown} onToggle={() => setServices(!shown)} />
-          </SettingsRows>
-        </SettingsGroup>
-      )}
-      {shown && (
-        <SettingsGroup label={ctx.advanced ? t("settings.ai.otherServices") : undefined} block="ai-keys">
+      <FoldSection id="ai-providers" anchor="providers" title={t("settings.ai.providers")}>
+        <div data-settings-block="providers" className="flex scroll-mt-4 flex-col gap-6">
+          <EnginesSettings simple more={{ id: "ai-more", open: more, onToggle: () => setMore((open) => !open) }} />
+        </div>
+      </FoldSection>
+      <FoldSection id="ai-other-services" anchor="ai-keys" title={t("settings.ai.otherServices")} value={String(count)}>
+        <SettingsGroup block="ai-keys">
           <KeysPage bare exclude={anchor === "ai-keys" ? [] : ["ai"]} />
         </SettingsGroup>
-      )}
-      <AdvancedSection anchor="backup-model"><SettingsGroup label={t("settings.ai.backupModel")} block="backup-model"><AutomaticRecoverySettings /></SettingsGroup></AdvancedSection>
-      <AdvancedSection anchor="routing"><DecisionModelSettings /></AdvancedSection>
-      <AdvancedSection anchor="images"><ImageGenerationSettings /></AdvancedSection>
+      </FoldSection>
+      <AdvancedSection anchor="backup-model">
+        <FoldSection id="ai-backup-model" anchor="backup-model" title={t("settings.ai.backupModel")}>
+          <SettingsGroup block="backup-model"><AutomaticRecoverySettings /></SettingsGroup>
+        </FoldSection>
+      </AdvancedSection>
+      <AdvancedSection anchor="routing">
+        <FoldSection id="ai-routing" anchor="routing" title={t("settings.ai.routing")}><DecisionModelSettings /></FoldSection>
+      </AdvancedSection>
+      <AdvancedSection anchor="images">
+        <FoldSection id="ai-images" anchor="images" title={t("settings.ai.images")}><ImageGenerationSettings /></FoldSection>
+      </AdvancedSection>
     </AdminOnly>
   </>;
 }

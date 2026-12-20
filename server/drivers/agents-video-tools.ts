@@ -23,8 +23,8 @@ export const VIDEO_TOOL_DEFINITIONS = [
       properties: {
         prompt: { type: "string", minLength: 1, maxLength: VIDEO_PROMPT_MAX_CHARS, description: "What happens in the video, in English: subject, action, camera, setting. Required unless jobId is given." },
         aspect: { type: "string", enum: ["16:9", "9:16"], description: "Shape; 16:9 when omitted." },
-        model: { type: "string", enum: ["veo3", "muse"], description: "veo3 when omitted. muse makes longer videos." },
-        durationSeconds: { type: "integer", enum: [4, 6, 8, 10, 20, 30, 60], description: "veo3 takes 4, 6 or 8 (8 when omitted). muse takes 10, 20, 30 or 60 (10 when omitted), and longer ones cost several times more: only when the person asked for that length." },
+        model: { type: "string", enum: ["muse", "veo3"], description: "muse when omitted; it follows pictures given as referenceImages. veo3 only when the person asks for it: it takes a first and last frame." },
+        durationSeconds: { type: "integer", enum: [4, 6, 8, 10, 20, 30, 60], description: "muse takes 10, 20, 30 or 60 (10 when omitted). veo3 takes 4, 6 or 8 (8 when omitted), and longer ones cost several times more: only when the person asked for that length." },
         startImage: { type: "string", maxLength: 1000, description: "veo3 only. The first frame: a path in your working folder, attached:N (Nth image of the person's latest message with images) or made:N (Nth image you made most recently)." },
         endImage: { type: "string", maxLength: 1000, description: "veo3 only, with startImage. The last frame, named the same way." },
         referenceImages: { type: "array", maxItems: 3, items: { type: "string", maxLength: 1000 }, description: "Pictures to follow, named the same way. Not with startImage; veo3 then makes 8 seconds." },

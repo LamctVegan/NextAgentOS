@@ -130,8 +130,9 @@ export function KeysPage({ bare = false, exclude = [] }: { bare?: boolean; exclu
   const { state } = useStore();
   const catalog = KEY_CATALOG.filter((entry) => entry.id !== "box");
   const [query, setQuery] = useState("");
+  // Inside Other services only AI providers, listed when a key is asked for, starts open; a header already counts its connections.
   const [open, setOpen] = useState<ReadonlySet<KeySectionId>>(() => new Set(
-    KEY_SECTIONS.filter((section) => section.id === "ai" || catalog.some((entry) => entry.section === section.id && connected(entry, state.config)))
+    KEY_SECTIONS.filter((section) => section.id === "ai" || (!bare && catalog.some((entry) => entry.section === section.id && connected(entry, state.config))))
       .map((section) => section.id),
   ));
   const pageRef = useRef<HTMLDivElement>(null);
