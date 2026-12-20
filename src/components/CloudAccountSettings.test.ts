@@ -139,7 +139,7 @@ it("a payment problem or a stopped Cloud is never 'Free account' with a plan to 
   const origin = "https://home-7f3k2.fly.dev";
   await ready({ ...free, machine: { status: "payment-problem", origin } });
   let html = render().html;
-  all(html, ["MausBot Cloud · not active right now", "problem with your payment", "Update payment in your browser"]); none(html, BUY);
+  all(html, ["NextAgentOS Cloud · not active right now", "problem with your payment", "Update payment in your browser"]); none(html, BUY);
   push({ ...free, machine: { status: "stopped", origin } });
   html = render().html; all(html, ["Subscribe again on your Plan page", "Open your Plan page"]); none(html, BUY);
   expect(html).not.toContain("shows why and how to fix it");
@@ -151,7 +151,7 @@ it("a payment being linked says so, with its date, and asks nobody to pay again"
   const html = render().html;
   all(html, ["Personal · payment received", "Received Oct 2, 2026", "no need to pay again", "Open your Plan page"]); none(html, BUY);
   push({ ...free, purchase: { state: "held" } });
-  all(render().html, ["MausBot Cloud · payment received", "linking your payment"]); none(render().html, BUY);
+  all(render().html, ["NextAgentOS Cloud · payment received", "linking your payment"]); none(render().html, BUY);
 });
 it("where this app can keep another account beside this one, the other email is added, with nothing signed out", async () => {
   vi.stubGlobal("window", { ogb: { cloudAccount: bridge, accounts: { addCancel: vi.fn(), list: vi.fn(), onChanged: vi.fn() } } });
@@ -196,7 +196,7 @@ it("a saved sign-in that can't be read right now says the app tries again by its
   await ready({ status: "unavailable", message: "restore-failed" });
   const html = render().html;
   expect(html).toContain("This computer couldn&#x27;t open its saved Cloud sign-in. Unlock your keychain, and the app tries again by itself.");
-  none(html, ["could not be read or cleared", "sign out again", "Sign out of MausBot Cloud, then"]);
+  none(html, ["could not be read or cleared", "sign out again", "Sign out of NextAgentOS Cloud, then"]);
 });
 it("a sign-out that could not clear the saved sign-in still asks for it", async () => {
   await ready({ status: "unavailable", message: "signout-storage-failed" });
@@ -461,9 +461,9 @@ it("on a Team Cloud, sends its admins to the invite box on the team's People pag
   const onTeam = render({ cloudHome: true, teamHome: team }).nodes;
   expect(onTeam.some(node => node.type === CloudPlanOnCloud), "a team's people and plan are on its Overview, not Plan & billing").toBe(false);
   const html = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: true }));
-  all(html, ["People and plan", "Invite or remove people in Acme and change their roles on its People page on MausBot Cloud.",
+  all(html, ["People and plan", "Invite or remove people in Acme and change their roles on its People page on NextAgentOS Cloud.",
     'href="https://cloud.example.com/cloud/team/team-acme/people?do=invite"', "Invite people"]);
-  none(html, ["managed in the MausBot app on your computer", "Plan page", "seats"]);
+  none(html, ["managed in the NextAgentOS app on your computer", "Plan page", "seats"]);
   const owner = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: true, owner: true }));
   all(owner, ["Invite or remove people in Acme, add seats and change roles", 'href="https://cloud.example.com/cloud/team/team-acme/people?do=invite"',
     'href="https://cloud.example.com/cloud/team/team-acme/people?do=seats"', "Add seats"]);

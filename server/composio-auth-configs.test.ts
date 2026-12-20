@@ -412,17 +412,17 @@ describe("custom auth configs made in the Composio dashboard", () => {
 
     await expect(authorizeService(cfg, "xero")).rejects.toMatchObject({
       status: 409,
-      message: "OpenMausBot could not turn on Tool Router for your xero auth config ac_xero_scoped, which Composio needs before "
+      message: "NextAgentOS could not turn on Tool Router for your xero auth config ac_xero_scoped, which Composio needs before "
         + "it uses it. Check that your Composio project key may edit auth configs. Composio said: This API key may not edit auth configs",
     });
     const reply = await callTool(cfg, "XERO_LIST_INVOICES");
-    expect(reply.result.content[1]!.text).toMatch(/^NextAgentOS note: OpenMausBot could not turn on Tool Router for your xero auth config/);
+    expect(reply.result.content[1]!.text).toMatch(/^NextAgentOS note: NextAgentOS could not turn on Tool Router for your xero auth config/);
   });
 });
 
-describe("OpenMausBot's managed connected apps", () => {
+describe("NextAgentOS's managed connected apps", () => {
   const managed = {} as AppConfig;
-  const plainLine = "xero needs your own OAuth app. Add your Composio project key in Settings → AI → Other services; OpenMausBot then "
+  const plainLine = "xero needs your own OAuth app. Add your Composio project key in Settings → AI → Other services; NextAgentOS then "
     + "uses your xero auth config from that project. Connect again.";
 
   it("answers a toolkit that needs the person's own OAuth app with one plain line instead of Composio's error", async () => {

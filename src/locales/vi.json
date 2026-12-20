@@ -2013,7 +2013,7 @@
   "settings.savedSteps.aria": "Lặp lại tác vụ máy tính không cần AI",
   "settings.savedSteps.error": "Không thể thay đổi cài đặt này. Hãy thử lại.",
   "settings.analytics.title": "Phân tích sử dụng",
-  "settings.analytics.subtitle": "Gửi sự kiện sản phẩm ẩn danh và thống kê mỗi ngày một lần về cấu hình chung: nhà cung cấp nào đã có khóa (không bao giờ gửi khóa) cùng số lượng bot, phòng, quy trình và máy tính. Không bao giờ gửi nội dung trò chuyện, câu lệnh, nội dung tệp, tên hay địa chỉ. Email chỉ được đính kèm nếu bạn chủ động chia sẻ lúc thiết lập hoặc khi bấm nâng cấp, quản lý hay so sánh gói trên bảng Cloud Pro.",
+  "settings.analytics.subtitle": "Gửi sự kiện sản phẩm ẩn danh và thống kê mỗi ngày một lần về cấu hình chung: nhà cung cấp nào đã có khóa (không bao giờ gửi khóa) cùng số lượng bot, phòng, quy trình và máy tính. Không bao giờ gửi nội dung trò chuyện, câu lệnh, nội dung tệp, tên hay địa chỉ. Email chỉ được đính kèm nếu bạn chủ động chia sẻ lúc thiết lập hoặc khi bấm nâng cấp, quản lý hay so sánh gói trên bảng Cloud Pro khi đang đăng nhập NextAgentOS Cloud (email của tài khoản Cloud).",
   "settings.analytics.link": "Xem mọi dữ liệu được gửi đi",
   "settings.analytics.aria": "Gửi dữ liệu phân tích sử dụng",
   "settings.talk.title": "Trò chuyện với NextAgentOS từ bất kỳ ứng dụng nào",
