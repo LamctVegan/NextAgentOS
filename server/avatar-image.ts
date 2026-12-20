@@ -37,6 +37,7 @@ export function avatarImageStatus(cfg: ImageCredentials) {
     customKeyConfigured: Boolean(cfg.imageGen?.customApiKey?.trim()),
     geminiConfigured: Boolean(cfg.imageGen?.geminiKey?.trim()),
     aellmConfigured: Boolean(cfg.imageGen?.aellmKey?.trim()),
+    gensuiteConfigured: Boolean(cfg.imageGen?.gensuiteKey?.trim()),
     openrouterConfigured: Boolean(cfg.openrouter?.key?.trim()),
   };
 }

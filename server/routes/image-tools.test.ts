@@ -156,7 +156,7 @@ describe("generate_image for a turn", () => {
     expect(ended.attached).toEqual([]);
   });
 
-  it.each([{}, { prompt: " " }, { prompt: "x".repeat(4001) }, { prompt: "owl", aspect: "4:3" }])("rejects a malformed call: %j", async (body) => {
+  it.each([{}, { prompt: " " }, { prompt: "x".repeat(4001) }, { prompt: "owl", aspect: "2:3" }])("rejects a malformed call: %j", async (body) => {
     const { deps: d } = deps();
     expect((await generateImageForTurn(body, d)).status).toBe(400);
   });

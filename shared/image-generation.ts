@@ -1,5 +1,5 @@
 export type AvatarImageProvider = "openai" | "xai" | "custom";
-export const IMAGE_PROVIDERS = ["openai", "xai", "gemini", "openrouter", "custom", "aellm"] as const;
+export const IMAGE_PROVIDERS = ["aellm", "gensuite", "openai", "xai", "gemini", "openrouter", "custom"] as const;
 export type ImageProvider = (typeof IMAGE_PROVIDERS)[number];
 
 export const IMAGE_MAX_PER_TURN_DEFAULT = 4;
@@ -13,6 +13,7 @@ export function supportsImageComplexity(slot: { provider: ImageProvider; model: 
 
 export const IMAGE_DEFAULT_MODELS: Record<ImageProvider, string> = {
   openai: "gpt-image-2", xai: "grok-imagine-image-2.0", gemini: "gemini-2.5-flash-image", openrouter: "google/gemini-2.5-flash-image", custom: "", aellm: "gpt-image-2.6",
+  gensuite: "muse-image",
 };
 
 /** What Settings' Test learns about a provider; no image is made. */
@@ -50,6 +51,11 @@ export const IMAGE_MODEL_CHOICES: Record<ImageProvider, readonly ImageModelChoic
   custom: [],
   aellm: ["gpt-image-2.6", "gpt-image-2.6-sunburst", "gpt-image-2.6-flare", "gpt-image-2.5", "gpt-image-2", "gpt-image-1.5"]
     .map((id) => ({ id, name: id })),
+  gensuite: [
+    { id: "muse-image", name: "Muse Image" },
+    { id: "google-ai-studio/gemini-3.1-flash-lite-image", name: "Gemini 3.1 Flash Lite Image" },
+    { id: "gpt-image-2", name: "GPT Image 2" },
+  ],
 };
 
 export interface ImageSlotConfig {
@@ -67,6 +73,8 @@ export interface ImageGenerationConfig {
   key?: string;
   geminiKey?: string;
   aellmKey?: string;
+  /** Also pays for videos. */
+  gensuiteKey?: string;
   customApiKey?: string;
   customUrl?: string;
   provider?: AvatarImageProvider;

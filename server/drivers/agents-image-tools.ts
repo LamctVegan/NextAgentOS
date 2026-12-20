@@ -16,13 +16,13 @@ export const IMAGE_TOOL_DEFINITIONS = [
   {
     name: "edit_image",
     description:
-      "Change an existing image from a text instruction, optionally guided by a markup PNG: marks (circles, arrows, scribbles) drawn on a transparent background at the image's exact size, which point at where to change. Both files are paths in your working folder. The result is attached to your reply when the turn ends. Needs a GPT-Image-2.6 model on OpenAI.",
+      "Change an existing image from a text instruction, optionally guided by a markup PNG: marks (circles, arrows, scribbles) drawn on a transparent background at the image's exact size, which point at where to change. Name a file by its path in your working folder, attached:N (Nth image of the person's latest message with images) or made:N (Nth image you made most recently). The result is attached to your reply when the turn ends. Needs aellm (no markup) or a GPT-Image-2.6 model on OpenAI.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         prompt: { type: "string", minLength: 1, maxLength: IMAGE_PROMPT_MAX_CHARS, description: "What to change, in English. Refer to the marks if there is a markup." },
-        image: { type: "string", minLength: 1, maxLength: 1000, description: "Path of the PNG, JPEG or WebP to change." },
+        image: { type: "string", minLength: 1, maxLength: 1000, description: "The PNG, JPEG or WebP to change: a path, attached:N or made:N." },
         markup: { type: "string", minLength: 1, maxLength: 1000, description: "Path of a transparent PNG with the marks, the same size as the image." },
       },
       required: ["prompt", "image"],
@@ -37,7 +37,8 @@ export const IMAGE_TOOL_DEFINITIONS = [
       additionalProperties: false,
       properties: {
         prompt: { type: "string", minLength: 1, maxLength: IMAGE_PROMPT_MAX_CHARS, description: "What the image shows: subject, setting, style, lighting." },
-        aspect: { type: "string", enum: ["1:1", "16:9", "9:16"], description: "Shape; square when omitted." },
+        aspect: { type: "string", enum: ["1:1", "16:9", "9:16", "4:3", "3:4"], description: "Shape; square when omitted. 4:3 and 3:4 need aellm or Gensuite." },
+        referenceImages: { type: "array", maxItems: 4, items: { type: "string", maxLength: 1000 }, description: "aellm or Gensuite only. Pictures to follow: each is a path in your working folder, attached:N (Nth image of the person's latest message with images) or made:N (Nth image you made most recently)." },
         format: { type: "string", enum: ["gif"], description: "gif makes an animated GIF; only GPT-Image-2.6 models on OpenAI can." },
         frames: { type: "integer", minimum: 2, maximum: 16, description: "GIF frame count; 9 when omitted." },
         frameDurationMs: { type: "integer", minimum: 20, maximum: 2000, description: "GIF milliseconds per frame; 200 when omitted." },

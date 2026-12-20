@@ -38,6 +38,7 @@ import { CopyImageButton } from "./CopyImageButton";
 import { FilePreviewButton } from "./FilePreviewButton";
 import { chipNameAction, SaveIconButton, useHtmlPreview } from "./HtmlFilePreview";
 import { ImageLoading } from "./ImageLoading"; import { openLinkedFolder } from "./RevealOriginalMenu";
+import { ZoomableImage } from "./ZoomableImage";
 
 export interface PreviewImage {
   src: string;
@@ -643,17 +644,18 @@ export function AttachmentPreviewDialog({
               </button>
             </div>
           ) : (
-            <img
-              key={`${current.src}:${attempt}`}
-              src={current.src}
-              alt={current.name}
-              onLoad={() => setLoadedSources((sources) => new Set(sources).add(current.src))}
-              onError={() => setFailedSource(current.src)}
-              className={cn(
-                "block max-h-full max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-150",
-                loaded ? "opacity-100" : "opacity-0",
-              )}
-            />
+            <ZoomableImage key={`${current.src}:${attempt}`} ready={loaded} className="absolute inset-0 p-4 sm:p-8">
+              <img
+                src={current.src}
+                alt={current.name}
+                onLoad={() => setLoadedSources((sources) => new Set(sources).add(current.src))}
+                onError={() => setFailedSource(current.src)}
+                className={cn(
+                  "block max-h-full max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-150",
+                  loaded ? "opacity-100" : "opacity-0",
+                )}
+              />
+            </ZoomableImage>
           )}
           {items.length > 1 && (
             <>

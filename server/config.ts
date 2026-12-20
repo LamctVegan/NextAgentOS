@@ -776,6 +776,7 @@ export function loadConfig(): AppConfig {
   if (process.env.OMB_CUSTOM_IMAGE_KEY !== undefined) cfg.imageGen.customApiKey = process.env.OMB_CUSTOM_IMAGE_KEY;
   if (process.env.OMB_GEMINI_IMAGE_KEY !== undefined) cfg.imageGen.geminiKey = process.env.OMB_GEMINI_IMAGE_KEY;
   if (process.env.OMB_AELLM_IMAGE_KEY !== undefined) cfg.imageGen.aellmKey = process.env.OMB_AELLM_IMAGE_KEY;
+  if (process.env.OMB_GENSUITE_KEY !== undefined) cfg.imageGen.gensuiteKey = process.env.OMB_GENSUITE_KEY;
   const signInEnv = signInFromEnv();
   if (signInEnv.admins || signInEnv.members) cfg.signIn = { ...cfg.signIn, ...signInEnv };
   return cfg;
@@ -819,6 +820,7 @@ export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "ne
     [patch.imageGen?.customApiKey, "OMB_CUSTOM_IMAGE_KEY"],
     [patch.imageGen?.geminiKey, "OMB_GEMINI_IMAGE_KEY"],
     [patch.imageGen?.aellmKey, "OMB_AELLM_IMAGE_KEY"],
+    [patch.imageGen?.gensuiteKey, "OMB_GENSUITE_KEY"],
     [patch.live?.key, "OMB_OPENAI_LIVE_KEY"],
   ];
   for (const [value, name] of secrets) {

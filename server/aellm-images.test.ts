@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { generateImage } from "./image-generation.ts";
 
@@ -31,5 +31,40 @@ describe("aellm images", () => {
     const { calls, fetchImpl } = fake(402);
     await expect(generateImage(cfg, { prompt: "a hat" }, { fetchImpl })).rejects.toThrow("HTTP 402");
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("aellm pictures", () => {
+  const cfg = { imageGen: { aellmKey: "ae", primary: { provider: "aellm" as const } } };
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+  const picture = { bytes: png, mime: "image/png" };
+  const run = async (request: Parameters<typeof generateImage>[1]) => {
+    const fetchImpl = vi.fn<typeof fetch>(async (url) => {
+      const path = new URL(String(url)).pathname;
+      if (path.startsWith("/v1/jobs/")) return Response.json({ images: [{ id: "j-0", state: "done" }] });
+      return path.startsWith("/v1/files/") ? new Response(png) : Response.json({ id: "j" });
+    });
+    await generateImage(cfg, request, { fetchImpl });
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    return { path: new URL(String(url)).pathname, headers: init!.headers, form: init!.body as FormData };
+  };
+
+  it("follows reference pictures through /v1/edits", async () => {
+    const sent = await run({ prompt: "p", aspect: "4:3", references: [picture, picture] });
+    expect(sent.path).toBe("/v1/edits");
+    expect(sent.headers).toEqual({ authorization: "Bearer ae" });
+    expect(Object.fromEntries(sent.form)).toMatchObject({ mode: "ref", ratio: "4:3", n: "1", prompt: "p" });
+    expect(sent.form.getAll("image")).toHaveLength(2);
+  });
+
+  it("edits one picture and keeps its shape", async () => {
+    const sent = await run({ prompt: "p", edit: { image: picture } });
+    expect(sent.path).toBe("/v1/edits");
+    expect(sent.form.get("mode")).toBe("edit");
+    expect(sent.form.has("ratio")).toBe(false);
+  });
+
+  it("refuses markup, which it has no field for", async () => {
+    await expect(run({ prompt: "p", edit: { image: picture, markup: picture } })).rejects.toThrow("markup");
   });
 });

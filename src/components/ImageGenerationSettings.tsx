@@ -11,13 +11,14 @@ import { Select } from "./Select";
 import { productName } from "@/lib/brand";
 
 const PROVIDER_LABEL: Record<ImageProvider, string> = {
-  openai: "OpenAI", xai: "Grok (xAI)", gemini: "Gemini", openrouter: "OpenRouter", custom: "Custom", aellm: "aellm",
+  openai: "OpenAI", xai: "Grok (xAI)", gemini: "Gemini", openrouter: "OpenRouter", custom: "Custom", aellm: "aellm", gensuite: "Gensuite",
 };
 const OWN_KEYS = {
   openai: { credential: "openaiImageApiKey", patch: (key: string) => ({ imageGen: { key } }), label: "imageGen.key.openai" },
   gemini: { credential: "geminiImageApiKey", patch: (key: string) => ({ imageGen: { geminiKey: key } }), label: "imageGen.key.gemini" },
   custom: { credential: "customImageApiKey", patch: (key: string) => ({ imageGen: { customApiKey: key } }), label: "imageGen.key.custom" },
   aellm: { credential: "aellmImageApiKey", patch: (key: string) => ({ imageGen: { aellmKey: key } }), label: "imageGen.key.aellm" },
+  gensuite: { credential: "gensuiteApiKey", patch: (key: string) => ({ imageGen: { gensuiteKey: key } }), label: "imageGen.key.gensuite" },
 } as const satisfies Partial<Record<ImageProvider, { credential: string; patch: (key: string) => object; label: LocaleKey }>>;
 const SHARED_KEYS = {
   xai: { label: "imageGen.key.xai", note: "imageGen.key.sharedXai" },
@@ -26,6 +27,7 @@ const SHARED_KEYS = {
 const KEY_URL: Partial<Record<ImageProvider, string>> = {
   openai: "https://platform.openai.com/api-keys", gemini: "https://aistudio.google.com/apikey",
   xai: "https://console.x.ai", openrouter: "https://openrouter.ai/keys", aellm: "https://aellm.store/",
+  gensuite: "https://staging.gensuite.site/app/developer-api",
 };
 
 type Slot = "primary" | "fallback";
@@ -54,6 +56,7 @@ function keyConfigured(status: ImageGenStatus | undefined, provider: ImageProvid
   if (provider === "gemini") return status?.geminiConfigured === true;
   if (provider === "openrouter") return status?.openrouterConfigured === true;
   if (provider === "aellm") return status?.aellmConfigured === true;
+  if (provider === "gensuite") return status?.gensuiteConfigured === true;
   return status?.customKeyConfigured === true;
 }
 
@@ -98,8 +101,9 @@ export function ImageGenerationSettings() {
     return void save({ imageGen: { [slot]: { provider }, ...(hidesBackup ? { fallback: null } : {}) } });
   };
 
-  // aellm's card is always last, so its key can be saved before it is chosen.
-  const providers = [...new Set([primary.provider, ...(fallback ? [fallback.provider] : [])].filter((provider) => provider !== "aellm")), "aellm" as const];
+  // These cards are always last, so their keys can be saved before they are chosen; Gensuite's also pays for videos.
+  const always: readonly ImageProvider[] = ["aellm", "gensuite"];
+  const providers = [...new Set([primary.provider, ...(fallback ? [fallback.provider] : [])].filter((provider) => !always.includes(provider))), ...always];
 
   const statusText = status?.ready
     ? primary.configured
@@ -152,7 +156,8 @@ export function ImageGenerationSettings() {
       </SettingsGroup>
 
       {providers.map((provider) => <ProviderKeyCard key={provider} provider={provider} status={status}
-        onKeySaved={provider === "aellm" && primary.provider !== "aellm" ? () => chooseProvider("primary", "aellm") : undefined} />)}
+        // A first key makes its provider the base, but never takes the place of one that already works.
+        onKeySaved={always.includes(provider) && primary.provider !== provider && !primary.configured ? () => chooseProvider("primary", provider) : undefined} />)}
     </>
   );
 }
@@ -272,7 +277,7 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: ImageProv
   const verdict = tested?.models === models ? tested : null;
   const setVerdict = (next: { ok: boolean; text: string } | null) => setTested(next && { ...next, models });
   const configured = keyConfigured(status, provider);
-  const own = provider === "openai" || provider === "gemini" || provider === "custom" || provider === "aellm" ? OWN_KEYS[provider] : null;
+  const own = provider === "openai" || provider === "gemini" || provider === "custom" || provider === "aellm" || provider === "gensuite" ? OWN_KEYS[provider] : null;
   const shared = provider === "xai" || provider === "openrouter" ? SHARED_KEYS[provider] : null;
   const customUrl = url ?? status?.customUrl ?? "";
 

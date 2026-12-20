@@ -13,14 +13,15 @@ const refused = (status: number) => new Response(null, { status });
 
 export async function aellmImageFetch(
   fetchImpl: typeof fetch,
-  init: { headers: Record<string, string>; body: string; signal: AbortSignal },
+  /** A FormData body edits or follows its pictures; a JSON one makes an image from text. */
+  init: { headers: Record<string, string>; body: string | FormData; signal: AbortSignal },
   pollMs = POLL_MS,
 ): Promise<Response> {
   const { headers, signal } = init;
-  const request = (path: string, body?: string) =>
+  const request = (path: string, body?: string | FormData) =>
     fetchImpl(`${AELLM_API}${path}`, { method: body ? "POST" : "GET", headers, body, redirect: "error", signal });
 
-  const submitted = await request("/v1/images", init.body);
+  const submitted = await request(typeof init.body === "string" ? "/v1/images" : "/v1/edits", init.body);
   // Only the submit's status is passed on: 401/402/403/429 tell the caller that nothing was started.
   if (!submitted.ok) return refused(submitted.status);
   const job = submittedSchema.parse(await submitted.json());

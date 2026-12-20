@@ -11,6 +11,7 @@ import {
 } from "../image-generation.ts";
 import { IMAGE_MAX_BYTES } from "../attachments.ts";
 import { botFileSource, PageBundleError, type BotFolders } from "../pages/bundle.ts";
+import { isChatReference, readReferenceImage, readReferenceImages, type ReferenceSources } from "../reference-images.ts";
 import { createImageDailyCap, type ImageDailyCap } from "../image-daily-cap.ts";
 import type { json } from "../harness/http.ts";
 import { PASS } from "./table.ts";
@@ -25,7 +26,8 @@ export const IMAGE_MESSAGES = {
 
 const requestSchema = z.object({
   prompt: z.string().trim().min(1).max(IMAGE_PROMPT_MAX_CHARS),
-  aspect: z.enum(["1:1", "16:9", "9:16"]).optional(),
+  aspect: z.enum(["1:1", "16:9", "9:16", "4:3", "3:4"]).optional(),
+  referenceImages: z.array(z.string().trim().min(1).max(1000)).max(4).optional(),
   provider: z.enum(IMAGE_PROVIDERS).optional(),
   format: z.literal("gif").optional(),
   frames: z.number().int().min(2).max(16).optional(),
@@ -74,6 +76,7 @@ export interface ImageToolDeps {
   /** Images still being made, per turn key: they count toward the limit before they are attached. */
   inFlight: Map<string, number>;
   signal?: AbortSignal;
+  references?: ReferenceSources;
 }
 
 type Outcome = { status: number; body: { text: string } | { error: string } };
@@ -81,9 +84,9 @@ type Outcome = { status: number; body: { text: string } | { error: string } };
 export async function generateImageForTurn(raw: unknown, deps: ImageToolDeps, edit?: { image: ImageInput; markup?: ImageInput }): Promise<Outcome> {
   const parsed = requestSchema.safeParse(raw);
   if (!parsed.success) {
-    return { status: 400, body: { error: `generate_image takes a prompt (1 to ${IMAGE_PROMPT_MAX_CHARS} characters), an optional aspect (1:1, 16:9 or 9:16) and an optional provider.` } };
+    return { status: 400, body: { error: `generate_image takes a prompt (1 to ${IMAGE_PROMPT_MAX_CHARS} characters), an optional aspect (1:1, 16:9, 9:16, 4:3 or 3:4), up to 4 referenceImages and an optional provider.` } };
   }
-  const { prompt, aspect, provider, format, frames, frameDurationMs } = parsed.data;
+  const { prompt, aspect, provider, format, frames, frameDurationMs, referenceImages } = parsed.data;
   if (!deps.personTurn) return { status: 403, body: { error: IMAGE_MESSAGES.notPerson } };
   const { turn } = deps;
   if (!turn) return { status: 409, body: { error: IMAGE_MESSAGES.noTurn } };
@@ -106,11 +109,18 @@ export async function generateImageForTurn(raw: unknown, deps: ImageToolDeps, ed
     return { status: 409, body: { error: IMAGE_MESSAGES.notSetUp } };
   }
 
+  let references: ImageInput[] | undefined;
+  if (referenceImages?.length) {
+    const read = deps.references ? await readReferenceImages(referenceImages, deps.references) : "Reference images cannot be read here.";
+    if (typeof read === "string") return { status: 400, body: { error: read } };
+    references = read;
+  }
+
   if (!deps.daily.reserve()) return { status: 429, body: { error: IMAGE_MESSAGES.dailyCap(deps.daily.cap) } };
   let made = false;
   deps.inFlight.set(turn.key, (deps.inFlight.get(turn.key) ?? 0) + 1);
   try {
-    const image = await generateImage(deps.cfg, { prompt, aspect, ...(format && { gif: { frames, frameDurationMs } }), ...(edit && { edit }) }, { slot, fetchImpl: deps.fetchImpl, signal: deps.signal });
+    const image = await generateImage(deps.cfg, { prompt, aspect, references, ...(format && { gif: { frames, frameDurationMs } }), ...(edit && { edit }) }, { slot, fetchImpl: deps.fetchImpl, signal: deps.signal });
     made = true;
     if (!turn.attach({ bytes: image.bytes, mime: image.mime })) return { status: 409, body: { error: IMAGE_MESSAGES.noTurn } };
     const backup = image.usedFallback ? `, the person's backup image provider${image.baseError ? `, because the base failed: ${image.baseError}` : ""}` : "";
@@ -137,6 +147,7 @@ export interface ImageRouteContext {
   requireActive: () => void;
   personTurn: boolean;
   folders: BotFolders;
+  references?: ReferenceSources;
 }
 
 export interface ImageTurnStore {
@@ -178,13 +189,14 @@ export function createImageToolRoutes(deps: ImageTurnStore & { config: () => Ima
       if (editing) {
         const parsed = editSchema.safeParse(body);
         if (!parsed.success) return ctx.json(ctx.res, 400, { error: "edit_image takes a prompt, the path of the image to change and, optionally, the path of a transparent PNG of marks drawn over it." });
-        const image = await readEditImage(parsed.data.image, ctx.folders);
-        const markup = parsed.data.markup ? await readEditImage(parsed.data.markup, ctx.folders) : undefined;
+        const read = (name: string) => ctx.references && isChatReference(name) ? readReferenceImage(name, ctx.references) : readEditImage(name, ctx.folders);
+        const image = await read(parsed.data.image);
+        const markup = parsed.data.markup ? await read(parsed.data.markup) : undefined;
         const problem = typeof image === "string" ? image : typeof markup === "string" ? markup : markup && markupProblem(image, markup);
         if (problem) return ctx.json(ctx.res, 400, { error: problem });
         edit = { image: image as ImageInput, ...(markup && { markup: markup as ImageInput }) };
       }
-      const outcome = await generateImageForTurn(editing ? { prompt: (body as { prompt: string }).prompt } : body, { cfg: deps.config(), personTurn: ctx.personTurn, daily, fetchImpl: deps.fetchImpl, turn, inFlight, signal: call.signal }, edit);
+      const outcome = await generateImageForTurn(editing ? { prompt: (body as { prompt: string }).prompt } : body, { cfg: deps.config(), personTurn: ctx.personTurn, daily, fetchImpl: deps.fetchImpl, turn, inFlight, signal: call.signal, references: ctx.references }, edit);
       ctx.json(ctx.res, outcome.status, outcome.body);
     },
   };

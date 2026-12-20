@@ -4,6 +4,7 @@ import { z } from "zod";
 import { IMAGE_DEFAULT_MODELS, IMAGE_PROVIDERS, looksLikeApiKey, supportsImageComplexity, normalizeImageGenerationUrl, type ImageGenerationConfig, type ImageProvider } from "../shared/image-generation.ts";
 import { decodeGeneratedImage } from "./generated-image.ts";
 import { AELLM_API, aellmImageFetch } from "./aellm-images.ts";
+import { GENSUITE_API, gensuiteImageFetch } from "./gensuite.ts";
 
 export const IMAGE_GENERATION_TIMEOUT_MS = 120_000;
 const MAX_UPSTREAM_RESPONSE_BYTES = 15 * 1024 * 1024;
@@ -24,7 +25,7 @@ export interface ImageSlot {
   model: string;
 }
 
-export type ImageAspect = "1:1" | "16:9" | "9:16";
+export type ImageAspect = "1:1" | "16:9" | "9:16" | "4:3" | "3:4";
 
 export interface ImageInput {
   bytes: Buffer;
@@ -35,9 +36,11 @@ export interface ImageRequest {
   prompt: string;
   aspect?: ImageAspect;
   draft?: boolean;
+  /** Pictures the new one should follow. Gensuite and aellm only. */
+  references?: ImageInput[];
   /** An animated GIF, from a GPT-Image-2.6 model only. */
   gif?: { frames?: number; frameDurationMs?: number };
-  /** Changes `image` instead of making a new one; `markup` is a transparent PNG of marks drawn over it. GPT-Image-2.6 only. */
+  /** Changes `image` instead of making a new one; `markup` is a transparent PNG of marks drawn over it. aellm, or GPT-Image-2.6 (the only one that takes markup). */
   edit?: { image: ImageInput; markup?: ImageInput };
 }
 
@@ -74,7 +77,7 @@ export interface GeneratedSlotImage extends GeneratedImage, ImageSlot {
   baseError?: string;
 }
 
-const OPENAI_SIZES: Record<ImageAspect, string> = { "1:1": "1024x1024", "16:9": "1536x1024", "9:16": "1024x1536" };
+const OPENAI_SIZES: Record<ImageAspect, string> = { "1:1": "1024x1024", "16:9": "1536x1024", "9:16": "1024x1536", "4:3": "1536x1024", "3:4": "1024x1536" };
 
 const PROVIDERS: Record<ImageProvider, {
   name: string;
@@ -127,6 +130,13 @@ const PROVIDERS: Record<ImageProvider, {
     key: (cfg) => cfg.imageGen?.aellmKey,
     url: () => `${AELLM_API}/v1/images`,
     body: (request) => ({ ratio: request.aspect ?? "1:1", n: 1 }),
+  },
+  gensuite: {
+    name: "Gensuite",
+    missing: "Add a Gensuite API key first",
+    key: (cfg) => cfg.imageGen?.gensuiteKey,
+    url: () => `${GENSUITE_API}/images`,
+    body: () => ({}),
   },
 };
 
@@ -250,6 +260,12 @@ export async function generateImageWith(
   const { edit } = request;
   const headers: Record<string, string> = edit ? {} : { "content-type": "application/json" };
   if (apiKey) headers.authorization = `Bearer ${apiKey}`;
+  const references = request.references ?? [];
+  const aellm = slot.provider === "aellm";
+  if (!aellm && slot.provider !== "gensuite" && (references.length || request.aspect === "4:3" || request.aspect === "3:4")) {
+    fail("Reference images and the 4:3 and 3:4 shapes need aellm or Gensuite as the image provider", 409, true);
+  }
+  if (slot.model === "muse-image" && references.length > 3) fail("Muse Image takes at most 3 reference images", 409, true);
   const gpt26 = supportsImageComplexity(slot);
   if (request.gif && !gpt26) fail("Animated GIFs need a GPT-Image-2.6 model (Sunburst or Flare) on OpenAI", 409, true);
   const complexity = gpt26 ? cfg.imageGen?.complexity : undefined;
@@ -257,7 +273,9 @@ export async function generateImageWith(
   const gif = request.gif && {
     output_format: "gif", ...(frames && { frame_count: frames }), ...(frameDurationMs && { frame_duration_ms: frameDurationMs }),
   };
-  if (edit && !(gpt26 && provider.editUrl)) fail("Editing an image needs a GPT-Image-2.6 model (Sunburst or Flare) on OpenAI", 409, true);
+  if (edit && !(aellm && !edit.markup) && !(gpt26 && provider.editUrl)) {
+    fail("Editing an image needs aellm (without markup) or a GPT-Image-2.6 model (Sunburst or Flare) on OpenAI", 409, true);
+  }
   const { size: generatedSize, ...params } = provider.body(request);
   const url = (edit && provider.editUrl) || provider.url(cfg);
   const body = {
@@ -272,12 +290,35 @@ export async function generateImageWith(
     return form;
   };
 
+  /** aellm takes pictures as form files: the first is changed when editing, otherwise all are followed. */
+  const aellmForm = (): FormData | null => {
+    const pictures = edit ? [edit.image] : references;
+    if (!pictures.length) return null;
+    const form = new FormData();
+    form.append("model", slot.model);
+    form.append("prompt", request.prompt);
+    form.append("mode", edit ? "edit" : "ref");
+    form.append("n", "1");
+    // An edit keeps the shape of its picture unless one is asked for.
+    if (!edit || request.aspect) form.append("ratio", request.aspect ?? "1:1");
+    for (const picture of pictures) form.append("image", new Blob([new Uint8Array(picture.bytes)], { type: picture.mime }), `image.${picture.mime.split("/")[1]}`);
+    return form;
+  };
+
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
   const cancelled = () => cancel?.aborted === true && !timeoutSignal.aborted;
   const send = async (payload: Record<string, unknown>): Promise<Response> => {
     try {
       const signal = cancel ? AbortSignal.any([timeoutSignal, cancel]) : timeoutSignal;
-      if (slot.provider === "aellm") return await aellmImageFetch(fetchImpl, { headers, body: JSON.stringify(payload), signal });
+      if (aellm) {
+        const form = aellmForm();
+        // fetch writes a form's own content type, with its boundary.
+        const sent: Record<string, string> = form ? { authorization: headers.authorization! } : headers;
+        return await aellmImageFetch(fetchImpl, { headers: sent, body: form ?? JSON.stringify(payload), signal });
+      }
+      if (slot.provider === "gensuite") {
+        return await gensuiteImageFetch(fetchImpl, { key: apiKey!, model: slot.model, prompt: request.prompt, aspect: request.aspect ?? "1:1", references, maxBytes: (MAX_UPSTREAM_RESPONSE_BYTES / 4) * 3 - 1024, signal });
+      }
       return await fetchImpl(url, {
         method: "POST",
         headers,

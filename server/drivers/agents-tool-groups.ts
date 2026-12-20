@@ -3,6 +3,7 @@
 import { isToolGroup, type ToolGroup } from "../../shared/tool-groups.ts";
 import { HOSTING_TOOL_NAMES } from "./agents-hosting-tools.ts";
 import { IMAGE_TOOL_NAMES } from "./agents-image-tools.ts";
+import { VIDEO_TOOL_NAMES } from "./agents-video-tools.ts";
 import { MEETING_TOOL_NAMES } from "./agents-meeting-tools.ts";
 import { PAGE_TOOL_NAMES } from "./agents-pages-tools.ts";
 import { RESEARCH_TOOL_NAMES } from "./agents-research-tools.ts";
@@ -13,7 +14,7 @@ export const TOOL_GROUP_MEMBERS: Readonly<Record<ToolGroup, { tools: ReadonlySet
   meetings: { tools: MEETING_TOOL_NAMES, servers: [] },
   data: { tools: new Set(), servers: ["data"] },
   pages: { tools: new Set(["show_html", ...PAGE_TOOL_NAMES, ...HOSTING_TOOL_NAMES, ...SHARE_TOOL_NAMES]), servers: [] },
-  images: { tools: IMAGE_TOOL_NAMES, servers: [] },
+  images: { tools: new Set([...IMAGE_TOOL_NAMES, ...VIDEO_TOOL_NAMES]), servers: [] },
   email: { tools: new Set(), servers: ["email"] },
 };
 
