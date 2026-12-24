@@ -20,6 +20,7 @@ export const imageGenConfigSchema = z.object({
   customApiKey: z.string().optional(),
   aellmKey: z.string().optional(),
   gensuiteKey: z.string().optional(),
+  tokencodexKey: z.string().optional(),
   customUrl: z.string().trim().max(2048).transform((value, ctx) => {
     if (!value) return "";
     try { return normalizeImageGenerationUrl(value); } catch (error) {
@@ -38,15 +39,15 @@ export const imageGenPatchSchema = imageGenConfigSchema.extend({ primary: savedI
     return !provider || patch.primary ? next : { ...next, primary: { provider } };
   });
 
-export type ImageGenCredentialPatch = Pick<ImageGenerationConfig, "key" | "customApiKey" | "geminiKey" | "aellmKey" | "gensuiteKey">;
+export type ImageGenCredentialPatch = Pick<ImageGenerationConfig, "key" | "customApiKey" | "geminiKey" | "aellmKey" | "gensuiteKey" | "tokencodexKey">;
 
 const keyed = z.object({ key: z.string().optional() }).catch({});
-const imageKeysOnly = z.object({ key: z.string().optional(), geminiKey: z.string().optional(), customApiKey: z.string().optional(), aellmKey: z.string().optional(), gensuiteKey: z.string().optional() }).catch({});
+const imageKeysOnly = z.object({ key: z.string().optional(), geminiKey: z.string().optional(), customApiKey: z.string().optional(), aellmKey: z.string().optional(), gensuiteKey: z.string().optional(), tokencodexKey: z.string().optional() }).catch({});
 
 /** Every key `imageProviderKey` reads (importing it here would loop back through config.ts). */
 function storedImageKeys(disk: Record<string, unknown>): string[] {
   const image = imageKeysOnly.parse(disk.imageGen ?? {});
-  return [image.key, image.geminiKey, image.customApiKey, image.aellmKey, image.gensuiteKey, keyed.parse(disk.xai ?? {}).key, keyed.parse(disk.openrouter ?? {}).key]
+  return [image.key, image.geminiKey, image.customApiKey, image.aellmKey, image.gensuiteKey, image.tokencodexKey, keyed.parse(disk.xai ?? {}).key, keyed.parse(disk.openrouter ?? {}).key]
     .map((key) => key?.trim() ?? "").filter(Boolean);
 }
 

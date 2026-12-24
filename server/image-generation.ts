@@ -150,7 +150,7 @@ export function imageProviderKey(cfg: ImageCredentials, provider: ImageProvider)
 
 const UNREACHED_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH"]);
 /** Answers that refuse before any work: no access, no credit, or rate limited. */
-const NOT_STARTED_STATUSES = new Set([401, 402, 403, 429]);
+export const NOT_STARTED_STATUSES = new Set([401, 402, 403, 429]);
 
 function fail(message: string, status: number, neverStarted = false): never {
   throw Object.assign(new Error(message), { status, neverStarted });

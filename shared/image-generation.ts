@@ -75,6 +75,7 @@ export interface ImageGenerationConfig {
   aellmKey?: string;
   /** Also pays for videos. */
   gensuiteKey?: string;
+  tokencodexKey?: string;
   customApiKey?: string;
   customUrl?: string;
   provider?: AvatarImageProvider;

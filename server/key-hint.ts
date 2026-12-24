@@ -28,6 +28,7 @@ export function nestedKeyStatus(cfg: AppConfig) {
     geminiImageApiKey: keyStatus(cfg.imageGen?.geminiKey),
     aellmImageApiKey: keyStatus(cfg.imageGen?.aellmKey),
     gensuiteApiKey: keyStatus(cfg.imageGen?.gensuiteKey),
+    tokencodexApiKey: keyStatus(cfg.imageGen?.tokencodexKey),
     openaiLiveKey: keyStatus(usableLiveKey(cfg.live)),
   };
 }

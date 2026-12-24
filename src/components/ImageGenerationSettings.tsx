@@ -19,17 +19,20 @@ const OWN_KEYS = {
   custom: { credential: "customImageApiKey", patch: (key: string) => ({ imageGen: { customApiKey: key } }), label: "imageGen.key.custom" },
   aellm: { credential: "aellmImageApiKey", patch: (key: string) => ({ imageGen: { aellmKey: key } }), label: "imageGen.key.aellm" },
   gensuite: { credential: "gensuiteApiKey", patch: (key: string) => ({ imageGen: { gensuiteKey: key } }), label: "imageGen.key.gensuite" },
-} as const satisfies Partial<Record<ImageProvider, { credential: string; patch: (key: string) => object; label: LocaleKey }>>;
+  tokencodex: { credential: "tokencodexApiKey", patch: (key: string) => ({ imageGen: { tokencodexKey: key } }), label: "imageGen.key.tokencodex" },
+} as const satisfies Partial<Record<KeyCard, { credential: string; patch: (key: string) => object; label: LocaleKey }>>;
 const SHARED_KEYS = {
   xai: { label: "imageGen.key.xai", note: "imageGen.key.sharedXai" },
   openrouter: { label: "imageGen.key.openrouter", note: "imageGen.key.sharedOpenrouter" },
 } as const satisfies Partial<Record<ImageProvider, { label: LocaleKey; note: LocaleKey }>>;
-const KEY_URL: Partial<Record<ImageProvider, string>> = {
+const KEY_URL: Partial<Record<KeyCard, string>> = {
+  tokencodex: "https://codex.anhlaptrinh.vn/dang-nhap/",
   openai: "https://platform.openai.com/api-keys", gemini: "https://aistudio.google.com/apikey",
   xai: "https://console.x.ai", openrouter: "https://openrouter.ai/keys", aellm: "https://aellm.store/",
   gensuite: "https://staging.gensuite.site/app/developer-api",
 };
 
+type KeyCard = ImageProvider | "tokencodex";
 type Slot = "primary" | "fallback";
 type ModelChoice = { id: string; name: string; group: "recommended" | "more" };
 type OpenRouterImageModels = { source: "openrouter" | "builtin"; models: ModelChoice[] };
@@ -50,7 +53,8 @@ function imageTestText(provider: ImageProvider, result: ImageProviderTest): { ok
 }
 type ImageGenStatus = NonNullable<ConfigStatus["imageGen"]>;
 
-function keyConfigured(status: ImageGenStatus | undefined, provider: ImageProvider): boolean {
+function keyConfigured(status: ImageGenStatus | undefined, provider: KeyCard): boolean {
+  if (provider === "tokencodex") return status?.tokencodexConfigured === true;
   if (provider === "openai") return status?.openaiConfigured === true;
   if (provider === "xai") return status?.xaiConfigured === true;
   if (provider === "gemini") return status?.geminiConfigured === true;
@@ -158,6 +162,7 @@ export function ImageGenerationSettings() {
       {providers.map((provider) => <ProviderKeyCard key={provider} provider={provider} status={status}
         // A first key makes its provider the base, but never takes the place of one that already works.
         onKeySaved={always.includes(provider) && primary.provider !== provider && !primary.configured ? () => chooseProvider("primary", provider) : undefined} />)}
+      <ProviderKeyCard provider="tokencodex" status={status} />
     </>
   );
 }
@@ -264,7 +269,7 @@ function ModelRow({ slot, slotLabel, provider, model, openrouterModels, disabled
   );
 }
 
-function ProviderKeyCard({ provider, status, onKeySaved }: { provider: ImageProvider; status: ImageGenStatus | undefined; onKeySaved?: () => void }) {
+function ProviderKeyCard({ provider, status, onKeySaved }: { provider: KeyCard; status: ImageGenStatus | undefined; onKeySaved?: () => void }) {
   const { dispatch } = useStore();
   const [value, setValue] = useState("");
   const [url, setUrl] = useState<string | null>(null);
@@ -277,7 +282,7 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: ImageProv
   const verdict = tested?.models === models ? tested : null;
   const setVerdict = (next: { ok: boolean; text: string } | null) => setTested(next && { ...next, models });
   const configured = keyConfigured(status, provider);
-  const own = provider === "openai" || provider === "gemini" || provider === "custom" || provider === "aellm" || provider === "gensuite" ? OWN_KEYS[provider] : null;
+  const own = provider === "openai" || provider === "gemini" || provider === "custom" || provider === "aellm" || provider === "gensuite" || provider === "tokencodex" ? OWN_KEYS[provider] : null;
   const shared = provider === "xai" || provider === "openrouter" ? SHARED_KEYS[provider] : null;
   const customUrl = url ?? status?.customUrl ?? "";
 
@@ -309,6 +314,7 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: ImageProv
   });
 
   const test = async () => {
+    if (provider === "tokencodex") return;
     setTesting(true);
     setVerdict(null);
     try {
@@ -324,7 +330,7 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: ImageProv
   // The provider fold's key form (§6.5), in a card of its own: "Key", the field, its status under it, one line ending in
   // Get a key, then the buttons right-aligned 8 below. No divider inside: it is one form.
   return (
-    <SettingsGroup label={PROVIDER_LABEL[provider]} block={`images-${provider}`}>
+    <SettingsGroup label={provider === "tokencodex" ? t("imageGen.tokencodex.title") : PROVIDER_LABEL[provider]} block={`images-${provider}`}>
       <SettingsRows>
         <div className="flex flex-col gap-2 px-4 pb-4 pt-3" data-image-key-form="">
           {provider === "custom" && (
@@ -365,12 +371,13 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: ImageProv
               <button type="button" onClick={() => dispatch({ type: "toggleAppSettings", open: true, section: "connections" })}
                 className="cursor-pointer text-accent-text hover:underline">{t("imageGen.key.manage")}</button>{" "}</>
               : provider === "custom" ? <>{t("imageGen.custom.help", { app: productName() })}</>
+              : provider === "tokencodex" ? <>{t("imageGen.tokencodex.line", { app: productName() })}{" "}</>
               : <>{t("imageGen.key.line", { app: productName(), provider: PROVIDER_LABEL[provider] })}{" "}</>}
             {KEY_URL[provider] && <a href={KEY_URL[provider]} target="_blank" rel="noreferrer" className="text-accent-text hover:underline focus-visible:underline">{t("imageGen.key.get")}</a>}
           </p>
           <div className="flex items-center justify-end gap-2" data-settings-form-foot="">
             {configured && <button type="button" onClick={() => void saveKey("")} disabled={saving} data-danger="" className="settings-quiet mr-auto -ms-1.5 cursor-pointer">{t("keys.removeKey")}</button>}
-            {configured && <button type="button" onClick={() => void test()} disabled={testing || saving} className="ui-button ui-button-md cursor-pointer rounded-full">{testing ? t("keys.testing") : t("keys.test")}</button>}
+            {configured && provider !== "tokencodex" && <button type="button" onClick={() => void test()} disabled={testing || saving} className="ui-button ui-button-md cursor-pointer rounded-full">{testing ? t("keys.testing") : t("keys.test")}</button>}
             <button type="button" onClick={() => void saveKey(value.trim())} disabled={saving || !value.trim()} className="ui-button ui-button-md cursor-pointer rounded-full">
               {saving ? t("settings.threads.saving") : t("common.save")}
             </button>

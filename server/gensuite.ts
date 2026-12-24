@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 
+import { boundedBytes, downloadJobFile } from "./job-download.ts";
+
 export const GENSUITE_API = "https://supabase-staging.gensuite.site/functions/v1/api-v1";
 const IMAGE_POLL_MS = 3000;
 const VIDEO_POLL_MS = 5000;
-const MAX_REDIRECTS = 3;
 
 const jobId = z.string().regex(/^[\w-]+$/);
 const imageSubmittedSchema = z.object({ jobId });
@@ -48,40 +49,6 @@ export const GENSUITE_REASON_HEADER = "x-omb-refusal";
 const refused = (status: number, reason?: string) => new Response(null, { status, ...(reason && { headers: { [GENSUITE_REASON_HEADER]: reason } }) });
 const bearer = (key: string) => ({ authorization: `Bearer ${key}`, "content-type": "application/json" });
 
-/** Security invariant: a link a job returns is fetched only over HTTPS to a named host, at every redirect, and never
- * with the API key. */
-function downloadUrl(value: string, base?: URL): URL {
-  const url = new URL(value, base);
-  const host = url.hostname.toLowerCase();
-  const literalAddress = host.startsWith("[") || /^[\d.]+$/.test(host);
-  if (url.protocol !== "https:" || literalAddress || !host.includes(".") || host.endsWith(".local") || host.endsWith(".localhost")) {
-    throw new Error("Gensuite returned a download link that is not a public HTTPS address");
-  }
-  return url;
-}
-
-async function download(fetchImpl: typeof fetch, link: string, signal: AbortSignal): Promise<Response> {
-  let url = downloadUrl(link);
-  for (let hop = 0; ; hop += 1) {
-    const response = await fetchImpl(url.href, { redirect: "manual", signal });
-    const location = response.headers.get("location");
-    if (response.status < 300 || response.status >= 400 || !location || hop >= MAX_REDIRECTS) return response;
-    await response.body?.cancel().catch(() => undefined);
-    url = downloadUrl(location, url);
-  }
-}
-
-async function boundedBytes(response: Response, maxBytes: number): Promise<Buffer> {
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for await (const chunk of response.body ?? []) {
-    received += chunk.byteLength;
-    if (received > maxBytes) throw new Error("The Gensuite file is larger than this app keeps");
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
-}
-
 /** Answers like one synchronous Images API call. */
 export async function gensuiteImageFetch(
   fetchImpl: typeof fetch,
@@ -110,16 +77,16 @@ export async function gensuiteImageFetch(
       if (state.status === "done") {
         const link = state.generation?.imageUrls[0];
         if (!link) return refused(502);
-        const file = await download(fetchImpl, link, signal);
+        const file = await downloadJobFile("Gensuite", fetchImpl, link, signal);
         if (!file.ok) return refused(502);
-        return Response.json({ data: [{ b64_json: (await boundedBytes(file, init.maxBytes)).toString("base64") }] });
+        return Response.json({ data: [{ b64_json: (await boundedBytes("Gensuite", file, init.maxBytes)).toString("base64") }] });
       }
     }
     await sleep(pollMs, undefined, { signal });
   }
 }
 
-export type GensuiteVideoModel = "veo3" | "muse";
+export type GensuiteVideoModel = "veo3" | "muse" | "muse-2";
 
 export interface GensuiteVideoRequest {
   prompt: string;
@@ -178,9 +145,9 @@ export async function awaitGensuiteVideo(
       const job = videoJobSchema.parse(await polled.json());
       if (job.status === "failed" || job.status === "cancelled") return { state: "failed" };
       if (job.status === "success" && job.downloadUrl) {
-        const file = await download(fetchImpl, job.downloadUrl, signal);
+        const file = await downloadJobFile("Gensuite", fetchImpl, job.downloadUrl, signal);
         if (!file.ok) throw new Error(`The video is made but its download failed (HTTP ${file.status})`);
-        return { state: "done", bytes: await boundedBytes(file, options.maxBytes) };
+        return { state: "done", bytes: await boundedBytes("Gensuite", file, options.maxBytes) };
       }
     } else {
       await polled.body?.cancel().catch(() => undefined);

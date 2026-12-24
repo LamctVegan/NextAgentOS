@@ -16,18 +16,18 @@ export const VIDEO_TOOL_DEFINITIONS = [
   {
     name: "generate_video",
     description:
-      "Create one video from a text description with the person's Gensuite account; it is attached to your reply when the turn ends, so do not describe or link it again. Each video costs the person many credits: make one only when they asked for a video. Rendering takes minutes. If the answer gives a jobId because it is not ready, call again with only that jobId to keep waiting; never start a second video for the same request.",
+      "Create one video from a text description with the person's Gensuite or Token Codex account; it is attached to your reply when the turn ends, so do not describe or link it again. Each video costs the person many credits: make one only when they asked for a video. Rendering takes minutes. If the answer gives a jobId because it is not ready, call again with only that jobId to keep waiting; never start a second video for the same request.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         prompt: { type: "string", minLength: 1, maxLength: VIDEO_PROMPT_MAX_CHARS, description: "What happens in the video, in English: subject, action, camera, setting. Required unless jobId is given." },
-        aspect: { type: "string", enum: ["16:9", "9:16"], description: "Shape; 16:9 when omitted." },
-        model: { type: "string", enum: ["muse", "veo3"], description: "muse when omitted; it follows pictures given as referenceImages. veo3 only when the person asks for it: it takes a first and last frame." },
-        durationSeconds: { type: "integer", enum: [4, 6, 8, 10, 20, 30, 60], description: "muse takes 10, 20, 30 or 60 (10 when omitted). veo3 takes 4, 6 or 8 (8 when omitted), and longer ones cost several times more: only when the person asked for that length." },
+        aspect: { type: "string", enum: ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4"], description: "Shape; 16:9 when omitted. Shapes other than 16:9 and 9:16 need muse-video-2." },
+        model: { type: "string", enum: ["muse", "veo3", "muse-video-2", "muse-2"], description: "Leave out unless the person names one: the app then uses Gensuite muse for 10 seconds, Gensuite muse-2 for other lengths, and falls back to Token Codex by itself. Gensuite is the main service, also for muse-2; Token Codex is the backup, so never describe Gensuite as the backup. muse follows pictures given as referenceImages. veo3 takes a first and last frame. muse-2 costs twice as much as muse. muse-video-2 is Token Codex only. muse, muse-2 and muse-video-2 take referenceImages but no startImage or endImage." },
+        durationSeconds: { type: "integer", minimum: 4, maximum: 30, description: "10 when omitted. muse makes 10 only on Gensuite; muse-2 and muse-video-2 take 4 to 30. veo3 takes 4, 6 or 8 (8 when omitted), and longer ones cost several times more: only when the person asked for that length." },
         startImage: { type: "string", maxLength: 1000, description: "veo3 only. The first frame: a path in your working folder, attached:N (Nth image of the person's latest message with images) or made:N (Nth image you made most recently)." },
         endImage: { type: "string", maxLength: 1000, description: "veo3 only, with startImage. The last frame, named the same way." },
-        referenceImages: { type: "array", maxItems: 3, items: { type: "string", maxLength: 1000 }, description: "Pictures to follow, named the same way. Not with startImage; veo3 then makes 8 seconds." },
+        referenceImages: { type: "array", maxItems: 5, items: { type: "string", maxLength: 1000 }, description: "Pictures to follow, named the same way. Up to 5 (veo3: 3), so give every picture the person sent. Not with startImage; veo3 then makes 8 seconds." },
         jobId: { type: "string", maxLength: 100, description: "A video this conversation already started." },
       },
     },

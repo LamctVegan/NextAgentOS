@@ -76,11 +76,11 @@ describe("Gensuite videos", () => {
     };
 
     expect((await call({ prompt: "a swan" }, "a", false)).status).toBe(403);
-    expect((await call({ prompt: "a swan", durationSeconds: 8 })).status).toBe(400);
+    expect((await call({ prompt: "a swan", durationSeconds: 45 })).status).toBe(400);
     expect(await call({ prompt: "a swan" })).toEqual({ status: 202, body: { text: VIDEO_MESSAGES.pending("v1") } });
     expect((await call({ prompt: "another" })).status).toBe(429);
     expect((await call({ jobId: "v1" }, "other")).status).toBe(404);
-    expect(await call({ jobId: "v1" })).toEqual({ status: 201, body: { text: VIDEO_MESSAGES.done } });
+    expect(await call({ jobId: "v1" })).toEqual({ status: 201, body: { text: VIDEO_MESSAGES.done("Gensuite") } });
     expect(park).toHaveBeenCalledWith("a:t", Buffer.from("mp4"));
     expect(calls.filter((made) => made.url === `${GENSUITE_API}/videos`)).toHaveLength(1);
     expect(daily.settle).toHaveBeenCalledExactlyOnceWith(true);
