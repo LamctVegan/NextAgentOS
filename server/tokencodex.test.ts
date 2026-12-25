@@ -49,7 +49,7 @@ describe("Token Codex video", () => {
     expect(answer.status).toBe(201);
     expect(answer.body.text).toContain("Video made by Token Codex");
     expect(answer.body.text).toContain("Gensuite refused the video (HTTP 403");
-    expect(JSON.parse(String(calls[1]!.init!.body))).toEqual({ model: "muse-2", prompt: "a swan", resolution: "720p", aspect_ratio: "16:9", duration: 10 });
+    expect(JSON.parse(String(calls[1]!.init!.body))).toEqual({ model: "muse-video-2", prompt: "a swan", resolution: "720p", aspect_ratio: "16:9", duration: 10 });
     expect(calls.at(-1)!.init?.headers).toBeUndefined();
     expect(park).toHaveBeenCalledWith("a:t", Buffer.from("mp4"));
   });
@@ -82,11 +82,19 @@ describe("Token Codex video", () => {
       });
       expect((await call(body)).status).toBe(201);
       expect(JSON.parse(String(calls[0]!.init!.body)).videoModel).toBe("muse-2");
-      expect(JSON.parse(String(calls[1]!.init!.body)).model).toBe("muse-2");
+      expect(JSON.parse(String(calls[1]!.init!.body)).model).toBe("muse-video-2");
     }
   });
 
-  it("uses muse-video-2 for the shapes muse-2 does not make", async () => {
+  it("skips Gensuite when Token Codex is asked for", async () => {
+    const { call, calls } = setup({ gensuiteKey: "g", tokencodexKey: "t" }, made());
+    expect((await call({ prompt: "p", model: "muse-2", service: "tokencodex" })).status).toBe(201);
+    expect(calls[0]!.url).toBe(TASKS);
+    const without = setup({ gensuiteKey: "g" }, {});
+    expect((await without.call({ prompt: "p", service: "tokencodex" })).status).toBe(409);
+  });
+
+  it("uses muse-video-2 for every shape", async () => {
     const { call, calls } = setup({ tokencodexKey: "t" }, made());
     expect((await call({ prompt: "p", aspect: "4:3" })).status).toBe(201);
     expect(JSON.parse(String(calls[0]!.init!.body)).model).toBe("muse-video-2");
@@ -141,6 +149,20 @@ describe("Token Codex video", () => {
     }, sources);
     expect((await call({ prompt: "p", referenceImages })).status).toBe(201);
     expect(JSON.parse(String(calls[0]!.init!.body)).referenceImageUrls).toHaveLength(5);
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it("sends more than five pictures straight to Token Codex", async () => {
+    const { dir, sources, referenceImages } = await fivePictures();
+    const upload = () => Response.json({ url: "https://codex.anhlaptrinh.vn/v1/videos/reference-images/a.png" }, { status: 201 });
+    const { call, calls } = setup({ gensuiteKey: "g", tokencodexKey: "t" }, {
+      [`${TOKENCODEX_API}/videos/reference-images`]: Array.from({ length: 6 }, upload),
+      ...made(),
+    }, sources);
+    expect((await call({ prompt: "p", referenceImages: [...referenceImages, "attached:1"] })).status).toBe(201);
+    expect(JSON.parse(String(calls.at(-3)!.init!.body)).images).toHaveLength(6);
+    const without = setup({ gensuiteKey: "g" }, {});
+    expect((await without.call({ prompt: "p", referenceImages: [...referenceImages, "attached:1"] })).status).toBe(409);
     await rm(dir, { recursive: true, force: true });
   });
 

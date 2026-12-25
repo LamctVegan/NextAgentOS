@@ -38,6 +38,7 @@ const newVideoSchema = z.object({
   startImage: z.string().trim().min(1).max(1000).optional(),
   endImage: z.string().trim().min(1).max(1000).optional(),
   referenceImages: z.array(z.string().trim().min(1).max(1000)).min(1).max(TOKENCODEX_MAX_REFERENCES).optional(),
+  service: z.enum(["tokencodex"]).optional(),
 });
 
 /** Which pictures the API takes together, in words a bot can act on; null when the request is fine. */
@@ -67,7 +68,7 @@ function plan(video: z.output<typeof newVideoSchema>) {
   const wide = aspect !== "16:9" && aspect !== "9:16";
 
   let gensuite: { model: GensuiteVideoModel; aspect: "16:9" | "9:16"; durationSeconds: number } | null = null;
-  if (model !== "muse-video-2" && !wide) {
+  if (video.service !== "tokencodex" && model !== "muse-video-2" && !wide) {
     // muse makes 10 seconds only; muse-2 makes the other lengths at twice the price.
     const own = model ?? ((durationSeconds ?? 10) === 10 ? "muse" : "muse-2");
     const duration = durationSeconds ?? DEFAULT_DURATION[own];
@@ -76,9 +77,8 @@ function plan(video: z.output<typeof newVideoSchema>) {
 
   let tokencodex: Omit<TokenCodexVideoRequest, "prompt"> | null = null;
   const duration = durationSeconds ?? 10;
-  if (model !== "veo3" && !frames && duration >= 4 && duration <= 30 && !(model === "muse-2" && wide)) {
-    tokencodex = { // muse-2 makes only the two plain shapes.
-      model: model === "muse-video-2" || wide ? "muse-video-2" : "muse-2", aspect, durationSeconds: duration };
+  if (model !== "veo3" && !frames && duration >= 4 && duration <= 30) {
+    tokencodex = { model: "muse-video-2", aspect, durationSeconds: duration };
   }
   return { gensuite, tokencodex, frames };
 }
@@ -140,16 +140,17 @@ export function createVideoToolRoutes(deps: VideoTurnStore & {
       job = known;
     } else {
       const parsed = newVideoSchema.safeParse(raw);
-      const shape = `generate_video takes a prompt (1 to ${VIDEO_PROMPT_MAX_CHARS} characters), an optional aspect (16:9 or 9:16; muse-video-2 also 1:1, 21:9, 4:3, 3:4), model (muse, muse-2, veo3, muse-video-2), durationSeconds (veo3: 4, 6, 8; muse: 10; muse-2 and muse-video-2: 4 to 30), startImage, endImage and referenceImages (up to 5; veo3 up to 3).`;
+      const shape = `generate_video takes a prompt (1 to ${VIDEO_PROMPT_MAX_CHARS} characters), an optional aspect (16:9 or 9:16; muse-video-2 also 1:1, 21:9, 4:3, 3:4), model (muse, muse-2, veo3, muse-video-2), durationSeconds (veo3: 4, 6, 8; muse: 10; muse-2 and muse-video-2: 4 to 30), startImage, endImage, referenceImages (up to 20, more than 5 only with Token Codex; veo3 up to 3) and service (tokencodex).`;
       if (!parsed.success) return refuse(400, shape);
       const planned = plan(parsed.data);
       const first = keys.gensuite ? planned.gensuite : null;
       const second = keys.tokencodex ? planned.tokencodex : null;
       if (!first && !second) {
         const asked = parsed.data.model;
-        const onlyTokenCodex = asked === "muse-video-2";
+        const onlyTokenCodex = asked === "muse-video-2" || parsed.data.service === "tokencodex";
         if (planned.frames && (onlyTokenCodex || !keys.gensuite)) return refuse(400, VIDEO_MESSAGES.noFrames);
-        const keyMissing = onlyTokenCodex ? !keys.tokencodex : asked !== undefined && !keys.gensuite;
+        const manyPictures = (parsed.data.referenceImages?.length ?? 0) > GENSUITE_MAX_REFERENCES.muse;
+        const keyMissing = onlyTokenCodex || manyPictures ? !keys.tokencodex : asked !== undefined && !keys.gensuite;
         return keyMissing ? refuse(409, VIDEO_MESSAGES.notSetUp) : refuse(400, shape);
       }
       if (first) {

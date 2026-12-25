@@ -24,14 +24,14 @@ const REFUSALS: Readonly<Record<number, string>> = {
 
 export interface TokenCodexVideoRequest {
   prompt: string;
-  model: "muse-video-2" | "muse-2";
+  model: "muse-video-2";
   aspect: string;
   durationSeconds: number;
   /** Public HTTPS addresses, at most `TOKENCODEX_MAX_REFERENCES`. */
   images?: readonly string[];
 }
 
-export const TOKENCODEX_MAX_REFERENCES = 5;
+export const TOKENCODEX_MAX_REFERENCES = 20;
 const uploadedSchema = z.object({ url: z.string().startsWith("https://") });
 
 async function refusal(response: Response, what: string): Promise<Error> {
