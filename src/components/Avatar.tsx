@@ -16,7 +16,7 @@ import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, 
 const DEFAULT_LOGO_URL = "/agent-icon.svg";
 const LOGO_COLORS = new Set(["green", "blue", "red", "orange", "purple", "cyan", "pink", "yellow", "teal", "coral", "silver"]);
 function logoAvatarUrl(color?: string | null): string {
-  return color && LOGO_COLORS.has(color) ? `/bot-logo/${color}.png` : DEFAULT_LOGO_URL;
+  return color && LOGO_COLORS.has(color) ? `/bot-logo/${color}.svg` : DEFAULT_LOGO_URL;
 }
 import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
 import { isCarvedBody, type BotBodyId } from "../../shared/bot-body";
