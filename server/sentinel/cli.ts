@@ -20,7 +20,7 @@ export const SENTINEL_USAGE = `openmausbot sentinel [--data-dir DIR] [--out DIR]
                      [--queue-wait SECONDS] [--cost USD]
 openmausbot sentinel --check-install [--json]
 
-Scans an NextAgentOS data dir, read-only, for failed tool calls, stopped or
+Scans an LivingTwinOS data dir, read-only, for failed tool calls, stopped or
 timed-out turns, long queue waits, expensive turns and retry loops, and keeps
 them as issues in issues.jsonl, outside the data dir: on macOS in
 ~/Library/Application Support/openmausbot-sentinel, on Linux in
@@ -114,7 +114,7 @@ export function runSentinelCli(argv: string[], io: { log(line: string): void; er
   try {
     isDir = statSync(args.dataDir).isDirectory();
   } catch {}
-  if (!isDir) return fail(`no NextAgentOS data dir at ${args.dataDir}; pass --data-dir with the folder that holds messages.db`, args.json);
+  if (!isDir) return fail(`no LivingTwinOS data dir at ${args.dataDir}; pass --data-dir with the folder that holds messages.db`, args.json);
   const refusal = outRefusal(args.out, args.dataDir);
   if (refusal) return fail(refusal, args.json);
   let summary: ScanSummary;

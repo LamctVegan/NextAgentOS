@@ -313,7 +313,7 @@ describe("an unattended run whose bot is busy when it starts", () => {
     h.refuse(null);
     await h.advance(2 * SECOND);
     expect(h.started.map((turn) => turn.threadId)).toEqual(["thread-1"]);
-    expect(h.started[0]!.prompt).not.toContain("NextAgentOS: this run's first start");
+    expect(h.started[0]!.prompt).not.toContain("LivingTwinOS: this run's first start");
     h.complete("thread-1");
     expect(h.run(run.id)).toMatchObject({ status: "completed", attention: undefined });
     expect(h.run(run.id).retried).toBeUndefined();
@@ -335,7 +335,7 @@ describe("an unattended run whose bot is busy when it starts", () => {
   });
 });
 
-// NextAgentOS (local fix): a "signed out" failure gets one more start 15 s later before the owner is told, since a refresh of a
+// LivingTwinOS (local fix): a "signed out" failure gets one more start 15 s later before the owner is told, since a refresh of a
 // shared account's token that failed for a moment looks exactly like it. These tests fail it twice, as a real sign-out does.
 async function failSignedOut(h: ReturnType<typeof harness>, run: { threadId?: string }): Promise<void> {
   h.fail(run.threadId!, SIGNED_OUT, { setup: true, stopReason: "auth_required" });
@@ -344,7 +344,7 @@ async function failSignedOut(h: ReturnType<typeof harness>, run: { threadId?: st
 }
 
 describe("an unattended run only its owner can fix", () => {
-  it("fails a sign-in error after one more start (NextAgentOS), and tells the owner once per bot until one of its runs completes", async () => {
+  it("fails a sign-in error after one more start (LivingTwinOS), and tells the owner once per bot until one of its runs completes", async () => {
     const h = harness();
     const first = await h.start(h.routine("maus-1", "Inbox sweep").id);
     await failSignedOut(h, first);
@@ -495,7 +495,7 @@ describe("an unattended run only its owner can fix", () => {
   });
 });
 
-describe("a run that NextAgentOS's shutdown cuts off", () => {
+describe("a run that LivingTwinOS's shutdown cuts off", () => {
   it("stays running through the shutdown, and the next start picks it up once in its own thread", async () => {
     const h = harness();
     const run = await h.start(h.routine().id);
@@ -508,7 +508,7 @@ describe("a run that NextAgentOS's shutdown cuts off", () => {
     expect(h.failed).toEqual([]);
 
     h.restart();
-    expect(h.run(run.id)).toMatchObject({ status: "queued", retried: "restarted", threadId: "thread-1", attention: "Starting again shortly after NextAgentOS restarted while it ran" });
+    expect(h.run(run.id)).toMatchObject({ status: "queued", retried: "restarted", threadId: "thread-1", attention: "Starting again shortly after LivingTwinOS restarted while it ran" });
     expect(h.cut.map((cut) => cut.id)).toEqual([run.id]);
     h.restart();
     expect(h.cut).toHaveLength(1);

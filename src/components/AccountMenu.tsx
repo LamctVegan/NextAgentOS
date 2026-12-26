@@ -64,7 +64,7 @@ export function useAccounts(): AccountsAccess & { sheet: { email: string | null;
   };
 }
 
-/** The You menu's row for the NextAgentOS Cloud page, on this app's own page: Sign in while nobody is signed in here, so whoever was
+/** The You menu's row for the LivingTwinOS Cloud page, on this app's own page: Sign in while nobody is signed in here, so whoever was
  * told to sign in finds the words. Any other page knows nothing of who is signed in. */
 export function cloudRowLabel(view: AccountsView | null): string {
   return t(view && !view.active ? "accounts.signIn" : "settings.section.cloudAccount");
@@ -120,7 +120,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
       else if (result.outcome === "added") onDone(t("accounts.added", { email: result.email ?? trimmed }));
       else if (result.outcome === "already") onDone(t("accounts.already", { email: result.email ?? trimmed }));
       else setPwError(("message" in result && result.message) || "Email hoặc mật khẩu không chính xác.");
-    }, () => setPwError("Không thể kết nối tới NextAgentOS.")).finally(() => setBusy(false));
+    }, () => setPwError("Không thể kết nối tới LivingTwinOS.")).finally(() => setBusy(false));
   };
   const startBrowser = () => {
     setBusy(true);
@@ -167,7 +167,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
   if (bridge?.addPassword) {
     return (
       <div data-cloud-signin="password" className={SCREEN}>
-        <Heading title="Đăng nhập tài khoản NextAgentOS" sub="Đăng nhập bằng tài khoản NextAgentOS của bạn." />
+        <Heading title="Đăng nhập tài khoản LivingTwinOS" sub="Đăng nhập bằng tài khoản LivingTwinOS của bạn." />
         <form
           className="flex flex-col gap-3"
           onSubmit={e => {

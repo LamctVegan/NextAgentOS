@@ -86,7 +86,7 @@ const RETRY_WHY: Record<Exclude<RoutineRetryCause, "usage_limit" | "restarted">,
   failed: "routines.server.part.failed",
 };
 const FIRST_START: Record<RoutineRetryCause, string> = {
-  stalled: "stopped when its AI stalled", restarted: "was cut off when NextAgentOS restarted", rate_limited: "was stopped by a rate limit",
+  stalled: "stopped when its AI stalled", restarted: "was cut off when LivingTwinOS restarted", rate_limited: "was stopped by a rate limit",
   provider: "failed on a temporary AI error", usage_limit: "was refused by the AI's usage limit", failed: "failed",
 };
 
@@ -126,7 +126,7 @@ export function dispatchRefusal(error: unknown): RoutineFailureFacts {
   return typeof code === "string" || (typeof status === "number" && status >= 400 && status < 500) ? { cause: "refused" } : {};
 }
 
-/** Whether NextAgentOS runs a failed teammate thread once more by itself before its Chief hears of it. */
+/** Whether LivingTwinOS runs a failed teammate thread once more by itself before its Chief hears of it. */
 export function retriesTeammateThread(failure: string, facts: RoutineFailureFacts = {}): boolean {
   return classifyRoutineFailure(failure, facts).kind === "retry";
 }
@@ -169,14 +169,14 @@ export function requeueOnce(run: RoutineRun, cause: RoutineRetryCause, failure: 
 
 /** The second start's own line, so a run that already did part of its work does not do it twice. */
 export function retryNote(cause: RoutineRetryCause): string {
-  return `[NextAgentOS: this run's first start ${FIRST_START[cause]} before it finished. If it already did part of the work, ` +
+  return `[LivingTwinOS: this run's first start ${FIRST_START[cause]} before it finished. If it already did part of the work, ` +
     "check what it did (files, messages sent, anything started) so nothing is done twice; then finish the routine.]";
 }
 
 /** The second start's whole message when the first start's is already in the conversation: the routine's instructions,
  * attachments and previous-run excerpt are read from there and not sent, and paid for, a second time. */
 export function continueNote(cause: RoutineRetryCause): string {
-  return `[NextAgentOS: this run's first start ${FIRST_START[cause]} before it finished. The routine's instructions are in the message above ` +
+  return `[LivingTwinOS: this run's first start ${FIRST_START[cause]} before it finished. The routine's instructions are in the message above ` +
     "and are not repeated here. Check what the first start already did (files, messages sent, anything started) so nothing is done twice; then finish the routine.]";
 }
 
@@ -245,7 +245,7 @@ export function recoverRun(run: RoutineRun, failure: string, facts: RoutineFailu
     attend(run, codedLine("attention", "routines.server.backupSignedOut"));
     return { queued: true };
   }
-  // NextAgentOS (local fix): a "signed out" that shows up while the person is signed in comes from a token refresh that failed
+  // LivingTwinOS (local fix): a "signed out" that shows up while the person is signed in comes from a token refresh that failed
   // for a moment (several bots share one account). One more start in 15 s settles it; a real sign-out fails the same way
   // again and then tells the owner, as before.
   if (verdict.cause === "signed_out" && requeueOnce(run, "failed", failure, now)) return { queued: true };

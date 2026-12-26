@@ -4,7 +4,7 @@ import { DEVS_OFF, devsMentionRanges, tagsDevs, withoutDevsTags } from "../share
 import { DEVS_TOOL_DEFINITIONS, callDevsTool } from "./drivers/agents-devs-tools.ts";
 import { askReportStatus, sendDevsReport } from "./devs-report-send.ts";
 
-// NextAgentOS (local fix): @devs and the product analytics send things to the original authors' servers, so they stay off.
+// LivingTwinOS (local fix): @devs and the product analytics send things to the original authors' servers, so they stay off.
 // If a newer Bigman release is merged in and one of these fails, turn the feature off again before building.
 describe("nothing is sent to the original authors", () => {
   it("does not recognise an @devs tag, so no report is ever started", () => {

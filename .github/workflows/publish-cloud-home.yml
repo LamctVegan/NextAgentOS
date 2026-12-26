@@ -16,7 +16,7 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout NextAgentOS repository
+      - name: Checkout LivingTwinOS repository
         uses: actions/checkout@v4
 
       - name: Free runner disk space and ensure swap for Vite bundle

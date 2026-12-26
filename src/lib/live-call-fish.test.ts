@@ -98,8 +98,8 @@ describe("a Fish Audio call's relay", () => {
     ]);
     await expect(result).resolves.toBe("It is booked for 7pm.");
     await vi.waitFor(() => expect(session.sendUserMessage).toHaveBeenCalledTimes(2));
-    expect(session.sendUserMessage).toHaveBeenNthCalledWith(1, "[NextAgentOS] The confirmation email arrived.", { audio: true });
-    expect(session.sendUserMessage).toHaveBeenNthCalledWith(2, "[NextAgentOS] Looking at the calendar", { audio: false });
+    expect(session.sendUserMessage).toHaveBeenNthCalledWith(1, "[LivingTwinOS] The confirmation email arrived.", { audio: true });
+    expect(session.sendUserMessage).toHaveBeenNthCalledWith(2, "[LivingTwinOS] Looking at the calendar", { audio: false });
   });
 
   it("keeps the delegation id to the relay's alphabet and never forwards the agent's arguments", async () => {

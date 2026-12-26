@@ -9,7 +9,7 @@ import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-// NextAgentOS: thư mục enterprise/ đã gỡ (giấy phép riêng cấm phát tán); test này cần nó nên bỏ qua khi không có.
+// LivingTwinOS: thư mục enterprise/ đã gỡ (giấy phép riêng cấm phát tán); test này cần nó nên bỏ qua khi không có.
 const ENTERPRISE_LAYER = (await import("node:fs")).existsSync(join(ROOT, "enterprise"));
 const TOKEN = `omb_workspace_${"s".repeat(43)}`;
 const ORIGINAL_TEXT = "Preserve this synthetic conversation through model changes.";

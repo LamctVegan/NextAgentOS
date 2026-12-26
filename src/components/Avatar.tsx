@@ -13,7 +13,7 @@ import { avatarMarks, type AvatarKind } from "@/lib/avatar-marks";
 import { CHROME_EYES, CHROME_GRADIENT, MAUS_COLORS, type MausColor, type MausMotion, type MausState } from "@/lib/mascot";
 import { CursorAvatar, type CursorAvatarHandle } from "./CursorAvatar";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotFaceInk, type BotAvatarCrop, type MascotFaceColor } from "../../shared/bot-avatar";
-const DEFAULT_LOGO_URL = "/app-icon-192.png";
+const DEFAULT_LOGO_URL = "/agent-icon.svg";
 const LOGO_COLORS = new Set(["green", "blue", "red", "orange", "purple", "cyan", "pink", "yellow", "teal", "coral", "silver"]);
 function logoAvatarUrl(color?: string | null): string {
   return color && LOGO_COLORS.has(color) ? `/bot-logo/${color}.png` : DEFAULT_LOGO_URL;

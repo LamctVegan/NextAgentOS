@@ -4,9 +4,9 @@ import type { CaptureResult, PostHog } from "posthog-js";
 import { appVersion } from "@/lib/app-links";
 import { readAdvancedMode } from "@/lib/interface-mode";
 
-const TOKEN = ""; // NextAgentOS: khóa PostHog của tác giả gốc đã gỡ (ANALYTICS_OFF)
+const TOKEN = ""; // LivingTwinOS: khóa PostHog của tác giả gốc đã gỡ (ANALYTICS_OFF)
 
-/** NextAgentOS (local fix): usage analytics to the original author's PostHog project are OFF for good, whatever the saved choice.
+/** LivingTwinOS (local fix): usage analytics to the original author's PostHog project are OFF for good, whatever the saved choice.
  * Without this the app sent app_opened / app_active (version, surface, simple or advanced mode) to us.i.posthog.com by default.
  * posthog-js is never even loaded while this is true. */
 export const ANALYTICS_OFF = true;

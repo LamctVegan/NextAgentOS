@@ -695,7 +695,7 @@ export function changedInstanceIds(before: Record<string, unknown>, after: Recor
 
 export const DATA_DIR = process.env.OMB_DATA_DIR || join(dataHome(), ".agentcr7");
 const LEGACY_DATA_DIR = join(dataHome(), ".opengrokbot");
-const OPENMAUSBOT_DATA_DIR = join(dataHome(), ".openmausbot"); // NextAgentOS: tên thư mục dữ liệu trước đây
+const OPENMAUSBOT_DATA_DIR = join(dataHome(), ".openmausbot"); // LivingTwinOS: tên thư mục dữ liệu trước đây
 export const EVENTS_DIR = join(DATA_DIR, "events");
 export const NATIVE_DIR = join(DATA_DIR, "native");
 

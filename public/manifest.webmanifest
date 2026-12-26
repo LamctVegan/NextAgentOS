@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "NextAgentOS",
-  "short_name": "NextAgentOS",
+  "name": "LivingTwinOS",
+  "short_name": "LivingTwinOS",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { NextAgentOSCloudServer, CloudAccountBridge, CloudAccountState, CloudPlanBridge, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
+import type { LivingTwinOSCloudServer, CloudAccountBridge, CloudAccountState, CloudPlanBridge, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import type { CloudCredit, CloudMachine, CloudTrial } from "../../electron/cloud-home.mjs";
 import { planTeam, teamPlan } from "../../electron/cloud-team-plan.mjs";
 import { APP_REPOSITORY, teamPeoplePage } from "@/lib/app-links";
@@ -156,7 +156,7 @@ export function CloudPlanOnCloud({ bridge, usage = null, upgrade, extra }: { bri
 
 /** Security: the public native snapshot carries no credential and cannot activate a plan. */
 /** `onSignIn`: the sheet's email-code sign-in (the browser approval stays for openmausbot://cloud and Sign in again). */
-/** On a Team Cloud: its people, seats and roles live on the team's People page on NextAgentOS Cloud, where the person signs in
+/** On a Team Cloud: its people, seats and roles live on the team's People page on LivingTwinOS Cloud, where the person signs in
  * with their own email. Its admins invite; only its Owner, who pays, adds seats; anyone else is told to ask an admin. */
 export function TeamPeopleCard({ team, admin, owner = false }: { team: { id: string; name: string; cloudPage?: string }; admin: boolean; owner?: boolean }) {
   const invite = admin || owner ? teamPeoplePage(team, "invite") : null, seats = owner ? teamPeoplePage(team, "seats") : null;
@@ -172,7 +172,7 @@ export function TeamPeopleCard({ team, admin, owner = false }: { team: { id: str
   </Card>;
 }
 
-function NextAgentOSSignInForm({ bridge, busy, onSignedIn, onGoogle }: {
+function LivingTwinOSSignInForm({ bridge, busy, onSignedIn, onGoogle }: {
   bridge: CloudAccountBridge;
   busy: boolean;
   onSignedIn: (state: CloudAccountState) => void;
@@ -199,7 +199,7 @@ function NextAgentOSSignInForm({ bridge, busy, onSignedIn, onGoogle }: {
         setFormError(result.message || "Email hoặc mật khẩu không chính xác.");
       }
     } catch {
-      setFormError("Không thể kết nối tới máy chủ NextAgentOS. Vui lòng thử lại.");
+      setFormError("Không thể kết nối tới máy chủ LivingTwinOS. Vui lòng thử lại.");
     } finally {
       setSubmitting(false);
     }
@@ -224,7 +224,7 @@ function NextAgentOSSignInForm({ bridge, busy, onSignedIn, onGoogle }: {
             setEmail(e.target.value);
             if (formError) setFormError(null);
           }}
-          placeholder="Email tài khoản NextAgentOS (you@company.com)"
+          placeholder="Email tài khoản LivingTwinOS (you@company.com)"
           aria-label="Email"
           className="ui-input w-full text-[13px]"
         />
@@ -262,7 +262,7 @@ function NextAgentOSSignInForm({ bridge, busy, onSignedIn, onGoogle }: {
         </div>
       </form>
       <p className="text-[12px] text-ink-secondary">
-        Chưa có tài khoản NextAgentOS?{" "}
+        Chưa có tài khoản LivingTwinOS?{" "}
         <button
           type="button"
           className="font-medium text-accent-text underline underline-offset-2 hover:text-ink"
@@ -276,7 +276,7 @@ function NextAgentOSSignInForm({ bridge, busy, onSignedIn, onGoogle }: {
 }
 
 function agentcr7ServersCard({ servers, busy, failed, onConnectServer, onOpenPricing }: {
-  servers: NextAgentOSCloudServer[];
+  servers: LivingTwinOSCloudServer[];
   busy: boolean;
   failed: boolean;
   onConnectServer: (serverId: string) => void;
@@ -285,7 +285,7 @@ function agentcr7ServersCard({ servers, busy, failed, onConnectServer, onOpenPri
   if (!servers.length) return null;
   return (
     <Card
-      title="Máy chủ NextAgentOS Cloud của bạn"
+      title="Máy chủ LivingTwinOS Cloud của bạn"
       subtitle="Danh sách máy chủ Cloud đã đăng ký trên tài khoản của bạn."
     >
       <div data-agentcr7-servers className="flex flex-col gap-2.5">
@@ -349,7 +349,7 @@ function agentcr7ServersCard({ servers, busy, failed, onConnectServer, onOpenPri
     </Card>
   );
 }
-/** One NextAgentOS account, shown as two pages: `account` (who is signed in, sign in and out) and `plan` (the plan, its Cloud
+/** One LivingTwinOS account, shown as two pages: `account` (who is signed in, sign in and out) and `plan` (the plan, its Cloud
  * and cancelling it). */
 export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamHome, onAddCloud, onSignIn, part = "plan", advanced = true, usage = null, upgrade, extra, avatar }: {
   /** the person's picture, for the account card's leading slot */
@@ -509,7 +509,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
       links: <>
         {signedOut && (bridge.signInPassword ? (
           <div className="px-4 py-3">
-            <NextAgentOSSignInForm
+            <LivingTwinOSSignInForm
               bridge={bridge}
               busy={busy}
               onSignedIn={next => { revision.current++; setAccount(next); setError(false); }}

@@ -1,4 +1,4 @@
-// The AWS SDK inside Claude Code resolves a profile's SSO or credential_process itself; NextAgentOS stores no AWS secret.
+// The AWS SDK inside Claude Code resolves a profile's SSO or credential_process itself; LivingTwinOS stores no AWS secret.
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { z } from "zod";

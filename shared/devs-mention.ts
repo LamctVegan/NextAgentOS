@@ -1,11 +1,11 @@
-// @devs: a person's message that tags it is a bug report for the NextAgentOS team. The renderer draws the tag and the
+// @devs: a person's message that tags it is a bug report for the LivingTwinOS team. The renderer draws the tag and the
 // server sends one report per message that tags it, both by these rules, the same as for a bot's tag.
 import { isMentionBoundary, isMentionNameContinuation } from "./mention-boundary.ts";
 import { proseOnly } from "./person-mention.ts";
 
 export const DEVS_TAG = "devs";
 
-/** NextAgentOS (local fix): @devs is OFF for good. It sent a person's message, a bot's summary, machine facts and recent log lines
+/** LivingTwinOS (local fix): @devs is OFF for good. It sent a person's message, a bot's summary, machine facts and recent log lines
  * to the original authors' server (cloud.openmausbot.com). With no tag recognised, no report is ever started, the menu row is
  * hidden and the tag is plain text. server/devs-report-send.ts also refuses to send, as a second lock. */
 export const DEVS_OFF = true;

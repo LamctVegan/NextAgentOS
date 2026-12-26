@@ -340,7 +340,7 @@ export function Composer({
       : bots
           .filter((member) => member.id !== bot?.id && !member.hidden && !hiddenFromSidebar(member, viewer))
           .map((member) => ({ id: member.id, name: member.name, bot: member }));
-    return mentionChoicesForQuery([...pool, ...teammateChoices(teammates.people)], mention.query) /* NextAgentOS: no @devs row */;
+    return mentionChoicesForQuery([...pool, ...teammateChoices(teammates.people)], mention.query) /* LivingTwinOS: no @devs row */;
   }, [mention, dismissedAt, bots, bot?.id, group, members, teammates, viewer]);
   const mentionEveryoneCount = (members ?? []).filter((member) => !member.hidden).length;
   const mentionPickerOpen = candidates.length > 0;

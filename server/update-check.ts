@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { join, sep } from "node:path";
 
-// NextAgentOS (cắt Bigman): chỉ hỏi kho phát hành của Dũng đại ka. Bản desktop không dùng hàm này (desktop cập nhật qua electron/updater.mjs).
+// LivingTwinOS (cắt Bigman): chỉ hỏi kho phát hành của Dũng đại ka. Bản desktop không dùng hàm này (desktop cập nhật qua electron/updater.mjs).
 export const UPDATE_REPO: string | null = "LamctVegan/NextAgentOS";
 export const latestReleaseUrl = (repo: string) => `https://api.github.com/repos/${repo}/releases/latest`;
 /** Written by .github/workflows/promote-stable.yml: the released version our own Clouds have run for 48 hours. */

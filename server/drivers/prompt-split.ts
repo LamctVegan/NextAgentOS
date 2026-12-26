@@ -23,10 +23,10 @@ export function promptHalves(
 }
 
 export const VOLATILE_CONTEXT_NOTE_PREFIX =
-  "Context from NextAgentOS updated since this conversation started; it replaces any earlier copy:";
+  "Context from LivingTwinOS updated since this conversation started; it replaces any earlier copy:";
 
 export const VOLATILE_CONTEXT_CLEARED_NOTE =
-  "The NextAgentOS context notes from earlier in this conversation have been cleared; the standing instructions still apply.";
+  "The LivingTwinOS context notes from earlier in this conversation have been cleared; the standing instructions still apply.";
 
 export function volatileContextNote(volatile: string, hadVolatile: boolean): string {
   const text = volatile.trim();

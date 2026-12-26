@@ -1,4 +1,4 @@
-// NextAgentOS: báo "Có bản mới" cho app Mac (không tự cập nhật được vì chưa có chữ ký Apple).
+// LivingTwinOS: báo "Có bản mới" cho app Mac (không tự cập nhật được vì chưa có chữ ký Apple).
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -22,16 +22,16 @@ test("so phiên bản theo số, không theo chữ", () => {
 
 test("chọn bản mới nhất đã có file .dmg đúng chip", () => {
   const releases = [
-    release("v1.1.4", ["NextAgentOS-1.1.4-setup.exe", "latest.yml"]),
-    release("v1.1.3", ["NextAgentOS-1.1.3-setup.exe", dmgName("1.1.3", "arm64"), dmgName("1.1.3", "x64")]),
+    release("v1.1.4", ["LivingTwinOS-1.1.4-setup.exe", "latest.yml"]),
+    release("v1.1.3", ["LivingTwinOS-1.1.3-setup.exe", dmgName("1.1.3", "arm64"), dmgName("1.1.3", "x64")]),
     release("v1.1.2", [dmgName("1.1.2", "arm64"), dmgName("1.1.2", "x64")]),
   ];
   assert.deepEqual(newestMacInstaller(releases, { current: "1.1.2", arch: "arm64" }), {
     version: "1.1.3",
-    url: "https://github.com/LamctVegan/NextAgentOS/releases/download/v1.1.3/NextAgentOS-1.1.3-arm64.dmg",
+    url: "https://github.com/LamctVegan/NextAgentOS/releases/download/v1.1.3/LivingTwinOS-1.1.3-arm64.dmg",
     page: "https://github.com/LamctVegan/NextAgentOS/releases/tag/v1.1.3",
   });
-  assert.equal(newestMacInstaller(releases, { current: "1.1.2", arch: "x64" }).url.endsWith("NextAgentOS-1.1.3-x64.dmg"), true);
+  assert.equal(newestMacInstaller(releases, { current: "1.1.2", arch: "x64" }).url.endsWith("LivingTwinOS-1.1.3-x64.dmg"), true);
   assert.equal(newestMacInstaller(releases, { current: "1.1.3", arch: "arm64" }), null, "bản 1.1.4 chưa có file Mac");
 });
 
@@ -53,7 +53,7 @@ test("hỏi một lần mỗi ngày cho mỗi bản, bấm Tải về thì mở 
   let clock = 1_000;
   const run = (answer) => lookForMacUpdate({ current: "1.1.2", arch: "arm64", fetchJson: async () => releases, record, now: () => clock, ask: async () => answer, open: async url => opened.push(url) });
   assert.equal(await run(true), "asked 1.1.3");
-  assert.deepEqual(opened, ["https://github.com/LamctVegan/NextAgentOS/releases/download/v1.1.3/NextAgentOS-1.1.3-arm64.dmg"]);
+  assert.deepEqual(opened, ["https://github.com/LamctVegan/NextAgentOS/releases/download/v1.1.3/LivingTwinOS-1.1.3-arm64.dmg"]);
   clock += 60 * 60 * 1000;
   assert.equal(await run(false), "snoozed");
   clock += 24 * 60 * 60 * 1000;

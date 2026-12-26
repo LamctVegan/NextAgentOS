@@ -1,5 +1,5 @@
-export const APP_NAME = "NextAgentOS";
-// NextAgentOS: kho của Dũng đại ka (mã nguồn mở Apache-2.0, gốc OpenMausBot). Menu Trợ giúp, Giấy phép và "Có gì mới" trỏ về đây.
+export const APP_NAME = "LivingTwinOS";
+// LivingTwinOS: kho của Dũng đại ka (mã nguồn mở Apache-2.0, gốc OpenMausBot). Menu Trợ giúp, Giấy phép và "Có gì mới" trỏ về đây.
 export const APP_REPOSITORY = "https://github.com/LamctVegan/NextAgentOS";
 export const DOCS_URL = `${APP_REPOSITORY}/tree/main/docs`;
 export const HELP_CENTER_URL = DOCS_URL;
@@ -7,7 +7,7 @@ export const APPROVAL_LEVELS_URL = `${APP_REPOSITORY}/blob/main/docs/approval-le
 export const PASSKEY_HELP_URL = "https://docs.openmausbot.com/docs/troubleshooting/google-sign-in-cloud-browser";
 export const FEEDBACK_URL = "https://discord.gg/9Wb8MEpXRs";
 export const RELEASES_URL = `${APP_REPOSITORY}/releases`;
-// NextAgentOS không bán gói nào: hai đường dẫn giá/gói chỉ còn là chỗ giữ chỗ, không ai bấm tới (CLOUD_SALES_OFF).
+// LivingTwinOS không bán gói nào: hai đường dẫn giá/gói chỉ còn là chỗ giữ chỗ, không ai bấm tới (CLOUD_SALES_OFF).
 export const PRICING_URL = APP_REPOSITORY;
 export const CLOUD_PLAN_URL = APP_REPOSITORY;
 /** The Admin's team People page (openmaus-cloud docs/team-seats.md): people, seats and roles are managed there, never in

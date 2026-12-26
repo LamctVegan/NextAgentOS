@@ -3,12 +3,12 @@ import { CHECKOUT_SOURCES, cloudMenuSublabel, cloudPlanSnapshot, createCloudAcco
 
 export { CHECKOUT_SOURCES, cloudMenuSublabel, cloudPlanSnapshot, createCloudAccountStore };
 
-// NextAgentOS (cắt Bigman): không có lệnh nào được gửi tới máy chủ tài khoản hay Supabase của Bigman. Đổi thành false chỉ để thử,
+// LivingTwinOS (cắt Bigman): không có lệnh nào được gửi tới máy chủ tài khoản hay Supabase của Bigman. Đổi thành false chỉ để thử,
 // không nên: đó là hệ thống tài khoản/bán gói của bên khác.
 export const CLOUD_ACCOUNT_OFF = true;
 export const AGENTCR7_WEB_ORIGIN = "https://agentcr7.invalid";
 export const AGENTCR7_SUPABASE_URL = "https://supabase.agentcr7.invalid";
-export const AGENTCR7_SUPABASE_ANON_KEY = ""; // NextAgentOS: khóa Supabase của Bigman đã gỡ
+export const AGENTCR7_SUPABASE_ANON_KEY = ""; // LivingTwinOS: khóa Supabase của Bigman đã gỡ
 
 export function agentcr7CloudTarget() {
   return {
@@ -98,7 +98,7 @@ function normalizeServerOrigin(server) {
   return null;
 }
 
-function normalizeNextAgentOSServers(servers, orders) {
+function normalizeLivingTwinOSServers(servers, orders) {
   const list = [];
   const seenIds = new Set();
   if (Array.isArray(servers)) {
@@ -126,7 +126,7 @@ function normalizeNextAgentOSServers(servers, orders) {
       const expiresAt = typeof srv.date_end === "string" && Number.isFinite(Date.parse(srv.date_end)) ? Date.parse(srv.date_end) : null;
       list.push({
         id,
-        name: (typeof srv.name === "string" && srv.name.trim()) || (typeof srv.subdomain === "string" && srv.subdomain.trim()) || "NextAgentOS Cloud",
+        name: (typeof srv.name === "string" && srv.name.trim()) || (typeof srv.subdomain === "string" && srv.subdomain.trim()) || "LivingTwinOS Cloud",
         planCode: (typeof srv.plan_code === "string" && srv.plan_code.trim().toLowerCase()) || "pro",
         domain,
         origin,
@@ -146,7 +146,7 @@ function normalizeNextAgentOSServers(servers, orders) {
       const subdomain = typeof ord.subdomain === "string" && ord.subdomain.trim() ? ord.subdomain.trim() : null;
       list.push({
         id: String(ord.server_id || ord.id),
-        name: (typeof ord.cloud_name === "string" && ord.cloud_name.trim()) || subdomain || (typeof ord.plan_name === "string" && ord.plan_name.trim()) || "NextAgentOS Cloud",
+        name: (typeof ord.cloud_name === "string" && ord.cloud_name.trim()) || subdomain || (typeof ord.plan_name === "string" && ord.plan_name.trim()) || "LivingTwinOS Cloud",
         planCode: (typeof ord.tier === "string" && ord.tier.trim().toLowerCase()) || "pro",
         domain: subdomain ? `${subdomain}.agentcr7.invalid` : null,
         origin: subdomain ? `https://${subdomain}.agentcr7.invalid` : null,
@@ -161,7 +161,7 @@ function normalizeNextAgentOSServers(servers, orders) {
   return list;
 }
 
-export function createNextAgentOSCloudAccountClient({
+export function createLivingTwinOSCloudAccountClient({
   store,
   openBrowser,
   openAuthWindow = null,
@@ -318,7 +318,7 @@ export function createNextAgentOSCloudAccountClient({
           account: storedCredential.account,
           deviceId: storedCredential.device.id,
           ...(lastVerifiedSnapshot?.lastPlan ? { lastPlan: lastVerifiedSnapshot.lastPlan } : {}),
-          message: "Phiên đăng nhập NextAgentOS đã hết hạn. Vui lòng đăng nhập lại.",
+          message: "Phiên đăng nhập LivingTwinOS đã hết hạn. Vui lòng đăng nhập lại.",
         });
       }
 
@@ -343,7 +343,7 @@ export function createNextAgentOSCloudAccountClient({
             account: storedCredential.account,
             deviceId: storedCredential.device.id,
             ...(lastVerifiedSnapshot?.lastPlan ? { lastPlan: lastVerifiedSnapshot.lastPlan } : {}),
-            message: "Phiên đăng nhập NextAgentOS đã hết hạn. Vui lòng đăng nhập lại.",
+            message: "Phiên đăng nhập LivingTwinOS đã hết hạn. Vui lòng đăng nhập lại.",
           });
         }
       }
@@ -356,7 +356,7 @@ export function createNextAgentOSCloudAccountClient({
             account: storedCredential.account,
             deviceId: storedCredential.device.id,
             ...(lastVerifiedSnapshot?.lastPlan ? { lastPlan: lastVerifiedSnapshot.lastPlan } : {}),
-            message: "Phiên đăng nhập NextAgentOS đã hết hạn. Vui lòng đăng nhập lại.",
+            message: "Phiên đăng nhập LivingTwinOS đã hết hạn. Vui lòng đăng nhập lại.",
           });
         }
         throw new Error(`HTTP ${userRes.status}`);
@@ -388,7 +388,7 @@ export function createNextAgentOSCloudAccountClient({
       const roles = Array.isArray(roleRes.body) ? roleRes.body : [];
       const isAdmin = roles.some(r => r?.role === "admin");
       const sub = Array.isArray(subRes.body) && subRes.body.length > 0 ? subRes.body[0] : null;
-      const agentcr7Servers = normalizeNextAgentOSServers(serversRes.body, ordersRes.body);
+      const agentcr7Servers = normalizeLivingTwinOSServers(serversRes.body, ordersRes.body);
 
       let paidTier = null;
       let paidActive = false;
@@ -492,7 +492,7 @@ export function createNextAgentOSCloudAccountClient({
         deviceId: storedCredential?.device?.id,
         expiresAt: storedCredential?.expiresAt,
         ...(lastVerifiedSnapshot?.lastPlan ? { lastPlan: lastVerifiedSnapshot.lastPlan } : {}),
-        message: "Không thể kết nối tới máy chủ NextAgentOS lúc này. Vui lòng kiểm tra mạng và thử lại.",
+        message: "Không thể kết nối tới máy chủ LivingTwinOS lúc này. Vui lòng kiểm tra mạng và thử lại.",
       });
     }
   }
@@ -552,7 +552,7 @@ export function createNextAgentOSCloudAccountClient({
       const state = await synchronize();
       return { outcome: "signed-in", state };
     } catch {
-      return { outcome: "failed", message: "Không thể kết nối tới NextAgentOS. Vui lòng kiểm tra mạng và thử lại." };
+      return { outcome: "failed", message: "Không thể kết nối tới LivingTwinOS. Vui lòng kiểm tra mạng và thử lại." };
     }
   }
 
@@ -684,9 +684,9 @@ export function createNextAgentOSCloudAccountClient({
   }
 
   async function pairHome(cloudId = null) {
-    if (!storedCredential) throw new Error("Vui lòng đăng nhập tài khoản NextAgentOS trước.");
+    if (!storedCredential) throw new Error("Vui lòng đăng nhập tài khoản LivingTwinOS trước.");
     const tokenInfo = await ensureValidAccessToken();
-    if (!tokenInfo?.accessToken) throw new Error("Phiên đăng nhập NextAgentOS đã hết hạn. Vui lòng đăng nhập lại.");
+    if (!tokenInfo?.accessToken) throw new Error("Phiên đăng nhập LivingTwinOS đã hết hạn. Vui lòng đăng nhập lại.");
 
     const servers = currentState.agentcr7Servers ?? lastVerifiedSnapshot?.agentcr7Servers ?? [];
     const targetServer = cloudId
@@ -694,7 +694,7 @@ export function createNextAgentOSCloudAccountClient({
       : servers.find(s => s.status === "ready") ?? servers[0] ?? null;
 
     if (!targetServer?.id) {
-      throw new Error("Tài khoản của bạn chưa có máy chủ NextAgentOS Cloud nào sẵn sàng.");
+      throw new Error("Tài khoản của bạn chưa có máy chủ LivingTwinOS Cloud nào sẵn sàng.");
     }
 
     const { ok, body } = await requestJson(`${AGENTCR7_SUPABASE_URL}/functions/v1/vpsmmo-proxy`, {
@@ -707,7 +707,7 @@ export function createNextAgentOSCloudAccountClient({
     });
 
     if (!ok || !isPlainObject(body) || body.status !== "success" || typeof body.code !== "string" || typeof body.origin !== "string") {
-      throw new Error(body?.message || "Không thể lấy mã ghép nối tự động từ NextAgentOS Cloud.");
+      throw new Error(body?.message || "Không thể lấy mã ghép nối tự động từ LivingTwinOS Cloud.");
     }
 
     const cleanCode = body.code.toUpperCase().replace(/[^A-Z0-9]/g, "");

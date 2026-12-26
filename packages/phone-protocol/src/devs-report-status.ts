@@ -1,9 +1,9 @@
-// A @devs bug report's status, as the NextAgentOS team last said it (server/host/devs-reports.ts asks about it hourly and at each
+// A @devs bug report's status, as the LivingTwinOS team last said it (server/host/devs-reports.ts asks about it hourly and at each
 // start). The server writes it on the person's message that sent the report, and on the one line that tells them its fix
 // runs here; clients say it in their own words (src/components/BugReportNote.tsx), so it follows the app's language.
 
 export interface BugReportStatus {
-  /** The NextAgentOS team's id for the report (the "Sent to the NextAgentOS team (report …)" line names it). */
+  /** The LivingTwinOS team's id for the report (the "Sent to the LivingTwinOS team (report …)" line names it). */
   id: string;
   /** `received`: we have it and are looking; `fixed`: the team fixed it. */
   status: "received" | "fixed";

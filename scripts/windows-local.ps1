@@ -11,8 +11,8 @@ $DataDir = if ($env:OMB_DATA_DIR) { $env:OMB_DATA_DIR } else { Join-Path $HOME "
 $LogsDir = Join-Path $DataDir "logs"
 $OutLog = Join-Path $LogsDir "agentcr7-web.out.log"
 $ErrLog = Join-Path $LogsDir "agentcr7-web.err.log"
-$StartupVbs = Join-Path ([Environment]::GetFolderPath("Startup")) "NextAgentOS.vbs"
-$DesktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "NextAgentOS.lnk"
+$StartupVbs = Join-Path ([Environment]::GetFolderPath("Startup")) "LivingTwinOS.vbs"
+$DesktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "LivingTwinOS.lnk"
 $LauncherVbs = Join-Path $RepoRoot "scripts\launch-agentcr7.vbs"
 
 function Resolve-Node24 {
@@ -38,7 +38,7 @@ function Get-ServerHealth {
   }
 }
 
-function Stop-NextAgentOSServer {
+function Stop-LivingTwinOSServer {
   $conns = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
   foreach ($conn in $conns) {
     if ($conn.OwningProcess -gt 4) {
@@ -60,7 +60,7 @@ function Stop-NextAgentOSServer {
   }
 }
 
-function Open-NextAgentOSBrowser([string]$NodeExe, [string]$CliJs) {
+function Open-LivingTwinOSBrowser([string]$NodeExe, [string]$CliJs) {
   $url = "http://127.0.0.1:$Port/"
   try {
     $pairOut = (& $NodeExe $CliJs pair --port $Port --label "Windows PC" 2>$null) -join "`n"
@@ -74,7 +74,7 @@ function Open-NextAgentOSBrowser([string]$NodeExe, [string]$CliJs) {
   Start-Process "explorer.exe" -ArgumentList $url | Out-Null
 }
 
-function Start-NextAgentOSServer {
+function Start-LivingTwinOSServer {
   $nodeExe = Resolve-Node24
   $nodeDir = Split-Path -Parent $nodeExe
   $env:PATH = "$nodeDir;$env:PATH"
@@ -87,12 +87,12 @@ function Start-NextAgentOSServer {
 
   $health = Get-ServerHealth
   if ($health -and $health.static -eq $true) {
-    if (-not $NoBrowser) { Open-NextAgentOSBrowser -NodeExe $nodeExe -CliJs $cliJs }
-    Write-Output "NextAgentOS is running at http://127.0.0.1:$Port/"
+    if (-not $NoBrowser) { Open-LivingTwinOSBrowser -NodeExe $nodeExe -CliJs $cliJs }
+    Write-Output "LivingTwinOS is running at http://127.0.0.1:$Port/"
     return
   }
   if ($health) {
-    Stop-NextAgentOSServer
+    Stop-LivingTwinOSServer
   }
 
   New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
@@ -123,31 +123,31 @@ function Start-NextAgentOSServer {
     Start-Sleep -Milliseconds 250
   }
   if (-not $ready) {
-    throw "NextAgentOS did not become ready on port $Port. Check logs at $ErrLog"
+    throw "LivingTwinOS did not become ready on port $Port. Check logs at $ErrLog"
   }
 
   if (-not $NoBrowser) {
-    Open-NextAgentOSBrowser -NodeExe $nodeExe -CliJs $cliJs
+    Open-LivingTwinOSBrowser -NodeExe $nodeExe -CliJs $cliJs
   }
-  Write-Output "NextAgentOS started in background at http://127.0.0.1:$Port/"
+  Write-Output "LivingTwinOS started in background at http://127.0.0.1:$Port/"
 }
 
 switch ($Action) {
   "start" {
-    Start-NextAgentOSServer
+    Start-LivingTwinOSServer
   }
   "stop" {
-    Stop-NextAgentOSServer
-    Write-Output "NextAgentOS stopped."
+    Stop-LivingTwinOSServer
+    Write-Output "LivingTwinOS stopped."
   }
   "restart" {
-    Stop-NextAgentOSServer
-    Start-NextAgentOSServer
+    Stop-LivingTwinOSServer
+    Start-LivingTwinOSServer
   }
   "pair" {
     $nodeExe = Resolve-Node24
     $cliJs = Join-Path $RepoRoot "dist-server\openmausbot.js"
-    Open-NextAgentOSBrowser -NodeExe $nodeExe -CliJs $cliJs
+    Open-LivingTwinOSBrowser -NodeExe $nodeExe -CliJs $cliJs
   }
   "status" {
     $h = Get-ServerHealth
@@ -174,7 +174,7 @@ switch ($Action) {
     $sc.TargetPath = "wscript.exe"
     $sc.Arguments = """$LauncherVbs"""
     $sc.WorkingDirectory = $RepoRoot
-    $sc.Description = "Mo NextAgentOS (Chay ngam Web UI)"
+    $sc.Description = "Mo LivingTwinOS (Chay ngam Web UI)"
     $ico = Join-Path $RepoRoot "build\icon.ico"
     if (Test-Path $ico) { $sc.IconLocation = $ico }
     $sc.Save()

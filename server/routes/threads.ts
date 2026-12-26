@@ -65,7 +65,7 @@ export interface ThreadRouteDeps {
   /** The bots in this person's own order (a Team Cloud's User); the team's order anywhere else. */
   botOrderFor?(auth: RequestAuth, bots: readonly BotRecord[]): readonly BotRecord[];
   visibleTo(viewer: Viewer): VisibleSet;
-  /** A Team Cloud: gives a member their own NextAgentOS once, before their first list of bots. */
+  /** A Team Cloud: gives a member their own LivingTwinOS once, before their first list of bots. */
   memberDefaultBot?(email: string): unknown;
   /** Who uploaded each file: only its uploader discards it, and only while nothing uses it. */
   uploads: { note(auth: RequestAuth, name: string): void; owns(auth: RequestAuth, name: string): boolean };

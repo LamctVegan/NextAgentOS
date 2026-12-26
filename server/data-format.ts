@@ -56,7 +56,7 @@ export function readDataFormat(dataDir: string, writes: number = DATA_FORMAT.wri
     console.warn(`[data-format] ${file} cannot be read; taking the data as format 1, the only format any version has written.`);
     return null;
   }
-  throw new DataFormatError(`NextAgentOS startup failed: ${file} cannot be read, so this version cannot tell whether it understands the data in ${dataDir}. Nothing was changed. Restore that file from a backup, or the whole folder from the copy taken before the last update.`);
+  throw new DataFormatError(`LivingTwinOS startup failed: ${file} cannot be read, so this version cannot tell whether it understands the data in ${dataDir}. Nothing was changed. Restore that file from a backup, or the whole folder from the copy taken before the last update.`);
 }
 
 /** Throws, having changed nothing, when a newer version left the data in a format `reads` does not cover. */
@@ -67,8 +67,8 @@ export function checkDataFormat(dataDir: string, version: string, reads: number 
 
 function newerData(dataDir: string, version: string, marker: DataFormatMarker): DataFormatError {
   return new DataFormatError(
-    `NextAgentOS startup failed: the data in ${dataDir} was written by a newer NextAgentOS (${marker.writtenBy}), in a format this version (${version}) cannot read. Nothing was changed. `
-    + `Install NextAgentOS ${marker.writtenBy} or newer, or put back the copy of the data taken before that update.`,
+    `LivingTwinOS startup failed: the data in ${dataDir} was written by a newer LivingTwinOS (${marker.writtenBy}), in a format this version (${version}) cannot read. Nothing was changed. `
+    + `Install LivingTwinOS ${marker.writtenBy} or newer, or put back the copy of the data taken before that update.`,
   );
 }
 

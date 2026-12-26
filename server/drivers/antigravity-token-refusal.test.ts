@@ -11,7 +11,7 @@ import {
   type AntigravityProfile,
 } from "./antigravity-acp.ts";
 
-// NextAgentOS (local fix): a refused token is remembered for a short while only, so an account that is signed in all along is
+// LivingTwinOS (local fix): a refused token is remembered for a short while only, so an account that is signed in all along is
 // not held "signed out" by a refresh that failed for a moment.
 describe("Antigravity token refusal", () => {
   let directory: string;

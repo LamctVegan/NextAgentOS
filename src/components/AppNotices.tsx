@@ -132,7 +132,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const introAllowed = false;
   const stage = introStage(record, now());
   const trialDue = cloudTrialNotice(plan);
-  // What's new: This computer's page of a desktop that sells NextAgentOS Cloud, once per person; never on a branded build or a
+  // What's new: This computer's page of a desktop that sells LivingTwinOS Cloud, once per person; never on a branded build or a
   // desktop an organization runs.
   const whatsNewHere = false;
   const whatsNewSeen = noticeSeen(record, WHATS_NEW_NOTICE);
@@ -247,7 +247,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   useEffect(() => {
     if (!shownKey || !notice) return;
     markLaunchNotice(notice);
-    // The popups and the question own this launch: NextAgentOS's first-launch card waits for a later one.
+    // The popups and the question own this launch: LivingTwinOS's first-launch card waits for a later one.
     if (shownKey === TEAMS_NOTICE || shownKey === GROK_MOVE_NOTICE || shownKey === SIMPLE_MODE_NOTICE || shownKey === WHATS_NEW_NOTICE || shownKey === UPDATES_CONSENT_NOTICE) markLaunchDialog("notices");
     if (shownKey === CLOUD_INTRO) {
       setIntroOpen(true);

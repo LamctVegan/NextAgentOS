@@ -50,8 +50,8 @@ it("what a click or sign-out that didn't go through says, in plain words", () =>
   expect(switchNote({ outcome: "signed-out" })).toBeNull();
 });
 
-it("the NextAgentOS Cloud row says Sign in while nobody is signed in here; any other page keeps its name", () => {
+it("the LivingTwinOS Cloud row says Sign in while nobody is signed in here; any other page keeps its name", () => {
   expect(cloudRowLabel({ active: null })).toBe("Sign in");
-  expect(cloudRowLabel({ active: { id: "b", email: "b@example.test" } })).toBe("NextAgentOS Cloud");
-  expect(cloudRowLabel(null)).toBe("NextAgentOS Cloud");
+  expect(cloudRowLabel({ active: { id: "b", email: "b@example.test" } })).toBe("LivingTwinOS Cloud");
+  expect(cloudRowLabel(null)).toBe("LivingTwinOS Cloud");
 });

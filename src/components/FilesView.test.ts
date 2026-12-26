@@ -164,7 +164,7 @@ describe("Add a folder", () => {
 
   it.each([
     ["too-broad", "That folder is too big to share. Choose a folder inside it, like one in Documents."],
-    ["app-data", "That's NextAgentOS's own folder. Choose another one."],
+    ["app-data", "That's LivingTwinOS's own folder. Choose another one."],
     ["already-shared", "This folder is already shared."],
     ["not-a-folder", "Choose a folder."],
     ["private", "That folder holds private keys or settings, so it isn't shared. Choose another one."],
@@ -224,7 +224,7 @@ describe("Your bots' work", () => {
     bridge.setOutputs.mockResolvedValue({ ...base, outputs: { ...base.outputs, enabled: true } });
     await mount();
     expect(page()).toContain("Save what Cloud bots make to this computer");
-    expect(page()).toContain("In Documents › NextAgentOS, one folder for each bot.");
+    expect(page()).toContain("In Documents › LivingTwinOS, one folder for each bot.");
     expect(button("Open folder")).toBeUndefined();
     const toggle = document.querySelector<HTMLButtonElement>('[role="switch"]')!;
     expect(toggle.getAttribute("aria-checked")).toBe("false");
@@ -233,8 +233,8 @@ describe("Your bots' work", () => {
     expect(document.querySelector('[role="switch"]')!.getAttribute("aria-checked")).toBe("true");
     await click("Open folder");
     expect(bridge.open).toHaveBeenCalledWith({ outputs: true });
-    await act(async () => emit({ ...base, outputs: { ...base.outputs, enabled: true, problem: "Documents › NextAgentOS is full." } }));
-    expect(page()).toContain("Documents › NextAgentOS is full.");
+    await act(async () => emit({ ...base, outputs: { ...base.outputs, enabled: true, problem: "Documents › LivingTwinOS is full." } }));
+    expect(page()).toContain("Documents › LivingTwinOS is full.");
   });
 });
 
@@ -248,22 +248,22 @@ describe("My Cloud's state", () => {
     expect(off).toHaveBeenCalledOnce();
   });
 
-  it("asks to sign in again, through Settings → NextAgentOS Cloud", async () => {
+  it("asks to sign in again, through Settings → LivingTwinOS Cloud", async () => {
     await mount({ ...base, phase: "signed-out", shared: [folder("synced")] });
     expect(page()).toContain("Sign in to the Cloud again to keep sharing files.");
     expect(row("synced")).toBeTruthy();
-    await click("Open NextAgentOS Cloud settings");
+    await click("Open LivingTwinOS Cloud settings");
     expect(dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "cloudAccount" });
   });
 
   it("without a Ready My Cloud, explains Files works with it and opens its settings", async () => {
     await mount({ ...base, phase: "unavailable" });
-    expect(page()).toContain("Files works with NextAgentOS Cloud.");
+    expect(page()).toContain("Files works with LivingTwinOS Cloud.");
     expect(button("Add a folder")).toBeUndefined();
-    await click("Open NextAgentOS Cloud settings");
+    await click("Open LivingTwinOS Cloud settings");
     expect(dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "cloudAccount" });
     delete window.ogb;
     await mount();
-    expect(page()).toContain("Files works with NextAgentOS Cloud.");
+    expect(page()).toContain("Files works with LivingTwinOS Cloud.");
   });
 });

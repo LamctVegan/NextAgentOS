@@ -1,4 +1,4 @@
-// The agents catalog's report_bug tool: a person's message that tags @devs is a bug report for the NextAgentOS team, and
+// The agents catalog's report_bug tool: a person's message that tags @devs is a bug report for the LivingTwinOS team, and
 // the bot answering it writes the summary that goes with it.
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
@@ -8,8 +8,8 @@ export const DEVS_TOOL_NAMES: ReadonlySet<string> = new Set(["report_bug"]);
 export const DEVS_REPORT_PATH = "/api/internal/devs/report";
 
 export async function callDevsTool(_name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
-  // NextAgentOS (local fix): report_bug is off. Nothing is offered to a bot, and nothing would be sent if one still called it.
-  if (DEVS_OFF) return { text: "report_bug is turned off in NextAgentOS: tell the person about the problem here instead.", isError: true };
+  // LivingTwinOS (local fix): report_bug is off. Nothing is offered to a bot, and nothing would be sent if one still called it.
+  if (DEVS_OFF) return { text: "report_bug is turned off in LivingTwinOS: tell the person about the problem here instead.", isError: true };
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const wentWrong = text(args.went_wrong);
   if (!wentWrong) return { text: "report_bug needs went_wrong: what the person says went wrong.", isError: true };
@@ -22,7 +22,7 @@ const REPORT_BUG_DEFINITION = [
   {
     name: "report_bug",
     description:
-      "Send the person's bug report to the NextAgentOS team (NextAgentOS's developers) with the app's diagnostics. Only for a message that tags @devs, once. No passwords, keys, tokens or file contents.",
+      "Send the person's bug report to the LivingTwinOS team (LivingTwinOS's developers) with the app's diagnostics. Only for a message that tags @devs, once. No passwords, keys, tokens or file contents.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -36,5 +36,5 @@ const REPORT_BUG_DEFINITION = [
   },
 ];
 
-/** NextAgentOS (local fix): the tool is not offered to any bot (the definition above is kept to ease taking a newer NextAgentOS release). */
+/** LivingTwinOS (local fix): the tool is not offered to any bot (the definition above is kept to ease taking a newer LivingTwinOS release). */
 export const DEVS_TOOL_DEFINITIONS: typeof REPORT_BUG_DEFINITION = [];

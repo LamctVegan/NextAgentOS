@@ -283,7 +283,7 @@ export function buildDiagnosticsReport({
   now = new Date().toISOString(),
 } = {}) {
   const lines = [];
-  lines.push("NextAgentOS diagnostics");
+  lines.push("LivingTwinOS diagnostics");
   lines.push(`Generated: ${now}`);
   lines.push("");
   lines.push("## App");

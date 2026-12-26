@@ -315,7 +315,7 @@ const announceMcpStartup = () => {
   const report = (name: string, status: string, error: string | null = null) =>
     out({ jsonrpc: "2.0", method: "mcpServer/startupStatus/updated", params: { threadId: null, name, status, error, failureReason: null } });
   mcpPending = Object.entries(mcpMounts())
-    // Every server it starts, by command or by URL (NextAgentOS's own, with OMB_OWN_MCP_HTTP=1).
+    // Every server it starts, by command or by URL (LivingTwinOS's own, with OMB_OWN_MCP_HTTP=1).
     .filter(([name, fields]) => ("command" in fields || "url" in fields) && fields.enabled !== false && name !== process.env.FAKE_CODEX_MCP_FAILED)
     .map(([name]) => name);
   for (const name of mcpPending) report(name, "starting");
@@ -970,7 +970,7 @@ process.stdin.on("data", (chunk) => {
           if (every > 0) setTimeout(print, every * (index + 1));
           else print();
         });
-        if (!process.env.FAKE_CODEX_COMMAND) notify("item/started", { item: { id: "w1", type: "webSearch", query: "NextAgentOS" } });
+        if (!process.env.FAKE_CODEX_COMMAND) notify("item/started", { item: { id: "w1", type: "webSearch", query: "LivingTwinOS" } });
         const reviewOnce = process.env.FAKE_CODEX_REVIEW_ONCE_FILE;
         if (process.env.FAKE_CODEX_REVIEW_EVENTS && (!reviewOnce || !existsSync(reviewOnce))) {
           if (reviewOnce) writeFileSync(reviewOnce, "1");
@@ -1088,13 +1088,13 @@ process.stdin.on("data", (chunk) => {
           const item = {
             type: "agentMessage",
             id: "call_async_question",
-            text: "Which source should I use?\n- Directly in NextAgentOS\n- The official server in Executor",
+            text: "Which source should I use?\n- Directly in LivingTwinOS\n- The official server in Executor",
             phase: "final_answer",
             memoryCitation: null,
             delivery: "async",
             questions: process.env.FAKE_CODEX_ASYNC_QUESTIONS
               ? JSON.parse(process.env.FAKE_CODEX_ASYNC_QUESTIONS)
-              : [{ title: "Which source should I use?", options: ["Directly in NextAgentOS", "The official server in Executor"] }],
+              : [{ title: "Which source should I use?", options: ["Directly in LivingTwinOS", "The official server in Executor"] }],
           };
           notify("item/started", { item, startedAtMs: Date.now() });
           notify("item/completed", { item, completedAtMs: Date.now() });

@@ -492,7 +492,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       />
       <div
         className="pointer-events-none fixed bottom-1.5 right-2.5 z-30 select-none rounded bg-panel/70 px-1.5 py-0.5 font-mono text-[10px] text-ink-tertiary backdrop-blur-xs border border-hairline/20 shadow-xs"
-        title={`NextAgentOS v${appVersion()}`}
+        title={`LivingTwinOS v${appVersion()}`}
       >
         v{appVersion()}
       </div>

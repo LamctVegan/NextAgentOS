@@ -1,4 +1,4 @@
-// What a person types or pastes to reach a NextAgentOS server: a pairing link, an address, an address and a code typed
+// What a person types or pastes to reach a LivingTwinOS server: a pairing link, an address, an address and a code typed
 // apart, or a code on its own. One reader for the desktop's Connect sheet, `openmausbot connect` and the MCP bridge.
 import { isTailnetHost, isTailnetName } from "./tailnet.mjs";
 
@@ -100,7 +100,7 @@ export function formatPairingCode(code) {
 /**
  * A pairing code as typed: `{ kind: "code", code }` (formatted XXXX-XXXX-XXXX), the high-entropy credential a QR may
  * carry, nothing, or the wrong kind of secret with what it is: an emailed sign-in code (8 digits), a code from an older
- * NextAgentOS (6 digits), a script key (`omb_sess_…`), or not a code at all.
+ * LivingTwinOS (6 digits), a script key (`omb_sess_…`), or not a code at all.
  */
 export function readPairingCode(raw) {
   const value = String(raw ?? "").trim();

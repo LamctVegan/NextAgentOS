@@ -310,7 +310,7 @@ describe("Settings → Engines → setup cards", () => {
 
     vi.stubGlobal("window", { ogb: { remoteClient: { active: true } } });
     const remote = renderToStaticMarkup(createElement(EnginesSettings));
-    expect(remote).toContain("open Settings → AI on the computer running NextAgentOS");
+    expect(remote).toContain("open Settings → AI on the computer running LivingTwinOS");
     expect(remote).not.toContain("data-key-row");
 
     vi.stubGlobal("window", {});

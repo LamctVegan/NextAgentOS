@@ -14,9 +14,9 @@ export interface BrandStatus {
   notice?: string;
 }
 
-export const DEFAULT_BRAND: Brand = { name: "NextAgentOS" };
-/** The product's name wherever a person reads it. NextAgentOS names only the open-source project and its repository. */
-export const PRODUCT_NAME = "NextAgentOS";
+export const DEFAULT_BRAND: Brand = { name: "LivingTwinOS" };
+/** The product's name wherever a person reads it. LivingTwinOS names only the open-source project and its repository. */
+export const PRODUCT_NAME = "LivingTwinOS";
 
 let current: BrandStatus = { brand: DEFAULT_BRAND, source: "default", file: "" };
 
@@ -24,7 +24,7 @@ export function brand(): Brand {
   return current.brand;
 }
 
-/** The name a person reads: a white-label brand file's own name, else NextAgentOS. `brand().name` stays the project's name. */
+/** The name a person reads: a white-label brand file's own name, else LivingTwinOS. `brand().name` stays the project's name. */
 export function productName(): string {
   return current.source === "file" ? current.brand.name : PRODUCT_NAME;
 }
@@ -33,7 +33,7 @@ export function brandStatus(): BrandStatus {
   return current;
 }
 
-/** NextAgentOS never suggests buying a Cloud (NextAgentOS/NextAgentOS/MausBot): no trial cards, upgrade buttons or "add a Cloud" offers.
+/** LivingTwinOS never suggests buying a Cloud (LivingTwinOS/LivingTwinOS/MausBot): no trial cards, upgrade buttons or "add a Cloud" offers.
  * The same switch lives in electron/main.mjs (CLOUD_SALES_OFF); set both to false to bring the offers back. */
 export const CLOUD_SALES_OFF = true;
 
@@ -41,7 +41,7 @@ export function cloudSalesHidden(): boolean {
   return CLOUD_SALES_OFF || current.source === "file";
 }
 
-/** NextAgentOS shows no promo cards (Boat credit, Product Hunt, GitHub star, sponsors). Set to false to bring them back. */
+/** LivingTwinOS shows no promo cards (Boat credit, Product Hunt, GitHub star, sponsors). Set to false to bring them back. */
 export const PROMOS_OFF = true;
 
 export function promosHidden(): boolean {

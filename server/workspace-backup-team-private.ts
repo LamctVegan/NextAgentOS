@@ -15,7 +15,7 @@ const IN_CHUNK = 500;
 export interface TeamPrivacy {
   /** The conversations that are one member's alone. */
   threads: ReadonlySet<string>;
-  /** Each member's own NextAgentOS: everything of it is theirs. */
+  /** Each member's own LivingTwinOS: everything of it is theirs. */
   bots: ReadonlySet<string>;
   /** Files in attachments/ only those conversations, or a member's unsent uploads, use. */
   attachments: ReadonlySet<string>;
@@ -184,4 +184,4 @@ export function stripTeamPrivate(snapshot: { messages: string; runtime: string }
   });
 }
 
-export const TEAM_PRIVATE_NOTE = "Members' private chats are theirs alone and are not in this export: their conversations, what bots remember from them, their own NextAgentOS and their About you stay out.";
+export const TEAM_PRIVATE_NOTE = "Members' private chats are theirs alone and are not in this export: their conversations, what bots remember from them, their own LivingTwinOS and their About you stay out.";

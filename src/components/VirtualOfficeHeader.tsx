@@ -60,7 +60,7 @@ export function VirtualOfficeHeader({
   return (
     <header
       {...dragProps}
-      // NextAgentOS: thanh trên kiểu bảng điểm truyền hình bóng đá (nền xanh sân cỏ, vạch trắng, huy hiệu LIVE).
+      // LivingTwinOS: thanh trên kiểu bảng điểm truyền hình bóng đá (nền xanh sân cỏ, vạch trắng, huy hiệu LIVE).
       className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b-2 border-white/80 bg-gradient-to-r from-[#0a3a1c] via-[#14642f] to-[#0a3a1c] px-6 py-4 text-white max-md:pl-12"
     >
       <div>

@@ -104,8 +104,8 @@ export function AvatarEditorCard({ bot, activeState, onPatch, onClose }: {
       type="button"
       disabled={busy}
       aria-pressed={isFistSelected}
-      aria-label="Linh vật NextAgentOS"
-      title="Linh vật NextAgentOS (Nắm đấm động)"
+      aria-label="Linh vật LivingTwinOS"
+      title="Linh vật LivingTwinOS (Nắm đấm động)"
       onClick={() => {
         const url = COLOR_FIST_MAP[bot.color] || "/mascots/nam_dam_dong_cam_goc.gif";
         onPatch({
@@ -121,7 +121,7 @@ export function AvatarEditorCard({ bot, activeState, onPatch, onClose }: {
         isFistSelected ? "bg-ink/[0.08] ring-[1.5px] ring-inset ring-ink/25" : "hover:bg-ink/[0.05]",
       )}
     >
-      <img src={currentFistUrl} alt="NextAgentOS" className="size-10 object-contain pointer-events-none" />
+      <img src={currentFistUrl} alt="LivingTwinOS" className="size-10 object-contain pointer-events-none" />
     </button>
   );
 

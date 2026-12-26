@@ -41,8 +41,8 @@ export function createWindowPrefs(deps: {
     routes,
     read: (id: WindowPrefId) => values.get(id),
     write(id: WindowPrefId, value: unknown): string | null {
-      if (!deps.windowOpen()) return "Open NextAgentOS on this computer first; this setting lives in the app window.";
-      if (!values.has(id)) return "The open NextAgentOS window can't change this here. It is changed in NextAgentOS's desktop app on this computer.";
+      if (!deps.windowOpen()) return "Open LivingTwinOS on this computer first; this setting lives in the app window.";
+      if (!values.has(id)) return "The open LivingTwinOS window can't change this here. It is changed in LivingTwinOS's desktop app on this computer.";
       values.set(id, value);
       deps.broadcast({ kind: "window-pref", id, value }, { adminOnly: true });
       return null;

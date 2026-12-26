@@ -1,4 +1,4 @@
-// NextAgentOS: canh những chỗ phải giữ trước khi đưa mã lên GitHub (04/12/2026). Hỏng test này = có ai bật lại.
+// LivingTwinOS: canh những chỗ phải giữ trước khi đưa mã lên GitHub (04/12/2026). Hỏng test này = có ai bật lại.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("NextAgentOS: sạch để phát hành", () => {
+describe("LivingTwinOS: sạch để phát hành", () => {
   it("không có thư mục enterprise/ (giấy phép riêng cấm phát tán)", () => {
     expect(existsSync(join(ROOT, "enterprise"))).toBe(false);
   });

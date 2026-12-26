@@ -275,7 +275,7 @@ export function PlaceAddSheet({ choices, places = [], connect = null, onClose, o
     {view === "cloud" && (isVi
       ? <div data-place-add="web-cloud" className="flex flex-col gap-4 px-[30px] pb-[26px] pt-7">
           {several && <div><BackLink label={t("rail.back")} onClick={() => setView("choose")} /></div>}
-          <Heading title="NextAgentOS Cloud 24/7" sub="Máy chủ Cloud riêng chạy 24/7." />
+          <Heading title="LivingTwinOS Cloud 24/7" sub="Máy chủ Cloud riêng chạy 24/7." />
           <button type="button" data-autofocus className={PRIMARY_WIDE} onClick={openWebCloudPricing}>Chọn gói Cloud 24/7 trên Website</button>
         </div>
       : <AddCloudFlow onClose={onClose} onFirstCloud={firstCloud} onWide={setWide} onBack={several ? () => setView("choose") : null} />)}

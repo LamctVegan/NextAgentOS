@@ -1,6 +1,6 @@
 <div align="center">
 
-# NextAgentOS
+# LivingTwinOS
 
 **Đội bot AI của riêng bạn, trong một app chat trên máy tính.**
 
@@ -12,7 +12,7 @@ Mỗi bot trong thanh bên là một trợ lý AI thật (Claude, Codex, Antigra
 
 ## Cài đặt (Windows)
 
-1. Vào [trang phát hành](https://github.com/LamctVegan/NextAgentOS/releases/latest), tải tệp `NextAgentOS-<phiên bản>-setup.exe`.
+1. Vào [trang phát hành](https://github.com/LamctVegan/NextAgentOS/releases/latest), tải tệp `LivingTwinOS-<phiên bản>-setup.exe`.
    Nếu trình duyệt chặn tệp (*"thường không được tải xuống"*, *"đã bị chặn"*): **Chrome** bấm **Giữ lại**; **Edge** bấm **…** cạnh tên tệp → **Giữ lại** → **Hiển thị thêm** → **Vẫn giữ lại**.
 2. Mở tệp vừa tải. Nếu Windows hiện "Windows protected your PC", bấm **More info** rồi bấm **Run anyway**. Các cảnh báo này xuất hiện vì bộ cài chưa mua chữ ký số; app không có gì lạ.
 3. App tự cài và tự mở. Không cần quyền quản trị.
@@ -22,11 +22,11 @@ Bản Windows tự cập nhật: mỗi khi có bản mới trên trang phát hà
 ## Cài đặt (Mac)
 
 1. Xem loại chip: bấm biểu tượng quả táo → **Giới thiệu về máy Mac này**.
-   - Chip Apple (M1, M2, M3, M4…): tải `NextAgentOS-<phiên bản>-arm64.dmg`
-   - Chip Intel: tải `NextAgentOS-<phiên bản>-x64.dmg`
-2. Mở tệp `.dmg`, kéo **NextAgentOS** vào **Applications**.
+   - Chip Apple (M1, M2, M3, M4…): tải `LivingTwinOS-<phiên bản>-arm64.dmg`
+   - Chip Intel: tải `LivingTwinOS-<phiên bản>-x64.dmg`
+2. Mở tệp `.dmg`, kéo **LivingTwinOS** vào **Applications**.
 3. Lần mở đầu, máy Mac sẽ chặn (app chưa có chữ ký Apple): bấm **Xong**, vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, kéo xuống phần Bảo mật và bấm **Vẫn mở**. Chỉ phải làm một lần.
-   Nếu máy báo "NextAgentOS bị hỏng và không thể mở": mở Terminal, chạy `xattr -cr /Applications/NextAgentOS.app` rồi mở lại app.
+   Nếu máy báo "LivingTwinOS bị hỏng và không thể mở": mở Terminal, chạy `xattr -cr /Applications/LivingTwinOS.app` rồi mở lại app.
 4. Máy Mac để tiếng Anh thì app hiện tiếng Anh: vào **Settings → This app → Language** chọn **Tiếng Việt**.
 
 Bản Mac không tự cập nhật, nhưng app tự báo khi có bản mới (từ bản 1.1.3). Bấm **Tải về**, rồi: thoát app (Cmd + Q), mở tệp mới, kéo vào Applications và chọn **Thay thế**. Dữ liệu và bot của bạn giữ nguyên.
@@ -44,12 +44,12 @@ Không chia sẻ khóa của mình cho người khác.
 
 ## Nguồn gốc và giấy phép
 
-NextAgentOS là bản sửa đổi của [OpenMausBot](https://github.com/milind-soni/OpenMausBot) (tác giả Milind Soni và cộng sự), phát hành theo giấy phép Apache 2.0. Xem [LICENSE](LICENSE) và [NOTICE](NOTICE). Hướng dẫn gốc của OpenMausBot (tiếng Anh) ở [docs/README-goc-OpenMausBot.md](docs/README-goc-OpenMausBot.md).
+LivingTwinOS là bản sửa đổi của [OpenMausBot](https://github.com/milind-soni/OpenMausBot) (tác giả Milind Soni và cộng sự), phát hành theo giấy phép Apache 2.0. Xem [LICENSE](LICENSE) và [NOTICE](NOTICE). Hướng dẫn gốc của OpenMausBot (tiếng Anh) ở [docs/README-goc-OpenMausBot.md](docs/README-goc-OpenMausBot.md).
 
-Những thay đổi chính so với bản gốc: giao diện và tên NextAgentOS, tắt gửi thống kê và báo lỗi về máy chủ tác giả gốc, gỡ phần tài khoản Cloud và bán hàng, tự cập nhật từ kho này.
+Những thay đổi chính so với bản gốc: giao diện và tên LivingTwinOS, tắt gửi thống kê và báo lỗi về máy chủ tác giả gốc, gỡ phần tài khoản Cloud và bán hàng, tự cập nhật từ kho này.
 
-NextAgentOS không liên quan tới, và không được tài trợ hay xác nhận bởi, tác giả OpenMausBot hay bất kỳ cá nhân, thương hiệu nào khác.
+LivingTwinOS không liên quan tới, và không được tài trợ hay xác nhận bởi, tác giả OpenMausBot hay bất kỳ cá nhân, thương hiệu nào khác.
 
 ---
 
-*English: NextAgentOS is a modified distribution of OpenMausBot (Apache-2.0). Download the Windows installer or the Mac disk image (arm64 for Apple silicon, x64 for Intel) from the Releases page.*
+*English: LivingTwinOS is a modified distribution of OpenMausBot (Apache-2.0). Download the Windows installer or the Mac disk image (arm64 for Apple silicon, x64 for Intel) from the Releases page.*

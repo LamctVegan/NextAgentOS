@@ -9,7 +9,7 @@ export interface RoomAccessDeps {
   /** The person a conversation is private to on a Team Cloud; null elsewhere. */
   privateTo?(threadId: string): string | null;
   lookedAfterBy?: LookedAfterBy;
-  /** A person's own NextAgentOS reaching the bots they may chat with (personal-reach.ts). */
+  /** A person's own LivingTwinOS reaching the bots they may chat with (personal-reach.ts). */
   personalReach?(): Pick<PersonalReach, "carries" | "refusal">;
 }
 
