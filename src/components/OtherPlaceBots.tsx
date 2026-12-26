@@ -62,7 +62,7 @@ function OtherPlaceBotRow({ row, dim, iconOnly, simple }: { row: PlaceBotRow; di
       {!iconOnly && (
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span dir="auto" className={cn("truncate text-ink", simple ? "text-[14px] font-medium leading-5" : "text-[15px] font-semibold leading-5")}>{row.name}</span>
+            <span dir="auto" className="truncate text-ink text-[13px] font-medium leading-[18px]">{row.name}</span>
             {row.home === "cloud" && <CloudBotMark />}
           </span>
           {line && <span dir="auto" className={cn("truncate text-[13px] leading-[18px]", row.waiting ? "text-warning" : "text-ink-secondary")}>{line}</span>}
