@@ -10,6 +10,7 @@ import { SettingsGroup, SettingsRows } from "../../SettingsPrimitives";
 import { ThreadCleanupSettings } from "../../ThreadCleanupSettings";
 import { UsageSection } from "../../UsageSection";
 import { VaultSettings } from "../../VaultSettings";
+import { VideoToolkitSettings } from "../../VideoToolkitSettings";
 import { WorkspaceBackupSettings } from "../../WorkspaceBackupSettings";
 import { WorkspacesSection } from "../../WorkspacesSection";
 import { useSettingsShell } from "../settings-shell";
@@ -42,7 +43,7 @@ export function DataPage() {
   const { ctx } = useSettingsShell();
   return <>
     <SettingsGroup label={t("settings.data.storage")} block="storage">
-      <SettingsRows><AttachmentStorageSettings /></SettingsRows>
+      <SettingsRows><AttachmentStorageSettings /><VideoToolkitSettings /></SettingsRows>
     </SettingsGroup>
     {ctx.advanced && <ThreadCleanupSettings />}
     {!ctx.desktop && ctx.admin && <ActivitySection />}
