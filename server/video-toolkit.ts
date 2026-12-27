@@ -38,9 +38,10 @@ const FFMPEG = {
 };
 const PYTHON_VERSION = "3.12";
 // opencv 5 ships without the Haar face model the video checks load; 4.10 needs numpy below 2.3.
+// faster-whisper 1.2.1 passes av.open an argument that av 19 removed.
 // yt-dlp stays unpinned: an old release stops working when a video site changes.
 export const PYTHON_PACKAGES = [
-  "numpy==2.2.6", "opencv-python-headless==4.10.0.84", "faster-whisper==1.2.1", "edge-tts==7.4.3",
+  "numpy==2.2.6", "opencv-python-headless==4.10.0.84", "faster-whisper==1.2.1", "av==18.1.1", "edge-tts==7.4.3",
   "pillow==13.0.0", "scipy==1.18.1", "playwright==1.66.1", "rembg[cpu]==2.0.69", "yt-dlp",
 ];
 const WHISPER_MODELS = ["small", "large-v3-turbo"];
