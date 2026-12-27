@@ -9,6 +9,7 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
+import type { ImageSlotConfig } from "../shared/image-generation.ts";
 import { DATA_DIR, stripControlPlaneEnv } from "./config.ts";
 import { registerFallbackPathDir, resetPathCache } from "./env-path.ts";
 import { extractZip } from "./zip-archive.ts";
@@ -164,10 +165,16 @@ export function applyVideoTools(deps: VideoToolsDeps = REAL): void {
   if (record.u2netHome) deps.env.U2NET_HOME = record.u2netHome;
 }
 
-export function videoToolsPrompt(deps: VideoToolsDeps = REAL): string {
+function videoPictureRule({ provider, model }: ImageSlotConfig): string {
+  return provider === "aellm" && model === "gpt-image-2.6"
+    ? " When making a video, create and change its pictures only with generate_image and edit_image, with at most 4 reference pictures."
+    : " When making a video, its pictures must come from aellm GPT-Image-2.6: ask the person to choose that image provider in Settings before making any.";
+}
+
+export function videoToolsPrompt(images: ImageSlotConfig, deps: VideoToolsDeps = REAL): string {
   const record = readRecord(deps);
   if (!record || !present(record)) return "";
-  return ` Video tools are installed on this computer. Run video scripts, and anything that needs numpy, opencv, faster-whisper, edge-tts, Pillow, scipy, playwright, rembg or yt-dlp, with "${venvPython(record.dir)}" instead of "python". ffmpeg and ffprobe are in "${ffmpegBin(record.dir)}".`;
+  return ` Video tools are installed on this computer. Run video scripts, and anything that needs numpy, opencv, faster-whisper, edge-tts, Pillow, scipy, playwright, rembg or yt-dlp, with "${venvPython(record.dir)}" instead of "python". ffmpeg and ffprobe are in "${ffmpegBin(record.dir)}".${videoPictureRule(images)}`;
 }
 
 /** Why the folder cannot hold the tools, or null. An app update replaces the program folder and all in it. */

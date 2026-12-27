@@ -33,7 +33,7 @@ export const VIDEO_MESSAGES = {
 const newVideoSchema = z.object({
   prompt: z.string().trim().min(1).max(VIDEO_PROMPT_MAX_CHARS),
   aspect: z.enum(["16:9", "9:16", "1:1", "21:9", "4:3", "3:4"]).default("16:9"),
-  model: z.enum(["muse", "veo3", "muse-video-2", "muse-2"]).optional(),
+  model: z.enum(["muse", "veo3", "muse-video-2", "muse-2", "muse-video"]).optional(),
   durationSeconds: z.number().int().optional(),
   startImage: z.string().trim().min(1).max(1000).optional(),
   endImage: z.string().trim().min(1).max(1000).optional(),
@@ -51,11 +51,11 @@ function pictureProblem(video: z.output<typeof newVideoSchema>, model: GensuiteV
   return null;
 }
 const resumeSchema = z.object({ jobId: z.string().regex(/^[\w-]{1,100}$/) });
-const DURATIONS: Record<GensuiteVideoModel, readonly number[]> = { veo3: [4, 6, 8], muse: [10], "muse-2": Array.from({ length: 27 }, (_, i) => i + 4) };
-const DEFAULT_DURATION: Record<GensuiteVideoModel, number> = { veo3: 8, muse: 10, "muse-2": 10 };
-const GENSUITE_MAX_REFERENCES: Record<GensuiteVideoModel, number> = { veo3: 3, muse: 5, "muse-2": 5 };
-// Gensuite's model list allows muse five pictures while its written API still says three.
-const GENSUITE_WRITTEN_MAX_REFERENCES = 3;
+const DURATIONS: Record<GensuiteVideoModel, readonly number[]> = { veo3: [4, 6, 8], muse: [10], "muse-2": Array.from({ length: 27 }, (_, i) => i + 4), "muse-video": [4, 5, 6, 7, 8, 9, 10] };
+const DEFAULT_DURATION: Record<GensuiteVideoModel, number> = { veo3: 8, muse: 10, "muse-2": 10, "muse-video": 10 };
+const GENSUITE_MAX_REFERENCES: Record<GensuiteVideoModel, number> = { veo3: 3, muse: 5, "muse-2": 20, "muse-video": 5 };
+// Gensuite has refused muse-2 above five pictures although it now lists twenty, so such a refusal may use the backup.
+const GENSUITE_PROVEN_MAX_REFERENCES = 5;
 const SERVICE = { gensuite: "Gensuite", tokencodex: "Token Codex" } as const;
 
 type Service = keyof typeof SERVICE;
@@ -69,8 +69,9 @@ function plan(video: z.output<typeof newVideoSchema>) {
 
   let gensuite: { model: GensuiteVideoModel; aspect: "16:9" | "9:16"; durationSeconds: number } | null = null;
   if (video.service !== "tokencodex" && model !== "muse-video-2" && !wide) {
-    // muse makes 10 seconds only; muse-2 makes the other lengths at twice the price.
-    const own = model ?? ((durationSeconds ?? 10) === 10 ? "muse" : "muse-2");
+    // muse makes 10 seconds and five pictures at most; muse-2 does the rest at twice the price.
+    const fitsMuse = (durationSeconds ?? 10) === 10 && (video.referenceImages?.length ?? 0) <= GENSUITE_MAX_REFERENCES.muse;
+    const own = model ?? (fitsMuse ? "muse" : "muse-2");
     const duration = durationSeconds ?? DEFAULT_DURATION[own];
     if (DURATIONS[own].includes(duration) && (video.referenceImages?.length ?? 0) <= GENSUITE_MAX_REFERENCES[own]) gensuite = { model: own, aspect: aspect as "16:9" | "9:16", durationSeconds: duration };
   }
@@ -140,7 +141,7 @@ export function createVideoToolRoutes(deps: VideoTurnStore & {
       job = known;
     } else {
       const parsed = newVideoSchema.safeParse(raw);
-      const shape = `generate_video takes a prompt (1 to ${VIDEO_PROMPT_MAX_CHARS} characters), an optional aspect (16:9 or 9:16; muse-video-2 also 1:1, 21:9, 4:3, 3:4), model (muse, muse-2, veo3, muse-video-2), durationSeconds (veo3: 4, 6, 8; muse: 10; muse-2 and muse-video-2: 4 to 30), startImage, endImage, referenceImages (up to 20, more than 5 only with Token Codex; veo3 up to 3) and service (tokencodex).`;
+      const shape = `generate_video takes a prompt (1 to ${VIDEO_PROMPT_MAX_CHARS} characters), an optional aspect (16:9 or 9:16; muse-video-2 also 1:1, 21:9, 4:3, 3:4), model (muse, muse-2, muse-video, veo3, muse-video-2), durationSeconds (veo3: 4, 6, 8; muse: 10; muse-video: 4 to 10; muse-2 and muse-video-2: 4 to 30), startImage, endImage, referenceImages (up to 20; muse and muse-video up to 5, veo3 up to 3) and service (tokencodex).`;
       if (!parsed.success) return refuse(400, shape);
       const planned = plan(parsed.data);
       const first = keys.gensuite ? planned.gensuite : null;
@@ -193,7 +194,7 @@ export function createVideoToolRoutes(deps: VideoTurnStore & {
             // Only an answer that refused before any work may be retried elsewhere; anything else could bill twice.
             const status = (error as { status?: unknown } | null)?.status;
             if (!second || !(error instanceof Error) || typeof status !== "number") throw error;
-            const tooMuch = (status === 400 || status === 413) && (pictures.references?.length ?? 0) > GENSUITE_WRITTEN_MAX_REFERENCES;
+            const tooMuch = (status === 400 || status === 413) && (pictures.references?.length ?? 0) > GENSUITE_PROVEN_MAX_REFERENCES;
             if (!tooMuch && !NOT_STARTED_STATUSES.has(status)) throw error;
             started = await backup(VIDEO_MESSAGES.backup(error.message));
           }

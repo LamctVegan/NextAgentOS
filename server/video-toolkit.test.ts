@@ -32,6 +32,7 @@ function fake(overrides: Partial<VideoToolsDeps> = {}) {
   return { deps, dir, ran };
 }
 
+const AELLM = { provider: "aellm", model: "gpt-image-2.6" } as const;
 const modelRuns = (ran: string[][]) => ran.filter((args) => args[1]?.includes("download_model"));
 
 describe("video tools", () => {
@@ -41,7 +42,9 @@ describe("video tools", () => {
     expect(videoToolsStatus(deps)).toMatchObject({ installed: true, installing: false, dir });
     expect(modelRuns(ran)).toHaveLength(2);
     expect(deps.env.HF_HUB_CACHE).toBe(join(dir, "whisper"));
-    expect(videoToolsPrompt(deps)).toContain(join(dir, "venv", "Scripts", "python.exe"));
+    expect(videoToolsPrompt(AELLM, deps)).toContain(join(dir, "venv", "Scripts", "python.exe"));
+    expect(videoToolsPrompt(AELLM, deps)).toContain("at most 4 reference pictures");
+    expect(videoToolsPrompt({ provider: "gensuite", model: "muse-image" }, deps)).toContain("ask the person");
   });
 
   it("downloads no model when the computer already has one", async () => {
@@ -56,7 +59,7 @@ describe("video tools", () => {
     const { deps, dir } = fake({ download: async () => { throw new Error("offline"); } });
     await startVideoToolsInstall(dir, deps).done;
     expect(videoToolsStatus(deps)).toMatchObject({ installed: false, error: "offline" });
-    expect(videoToolsPrompt(deps)).toBe("");
+    expect(videoToolsPrompt(AELLM, deps)).toBe("");
   });
 
   it("refuses a full drive", async () => {
@@ -74,7 +77,7 @@ describe("video tools", () => {
     expect(existsSync(join(dir, "venv"))).toBe(false);
     expect(existsSync(join(dir, "ghi-chu.txt"))).toBe(true);
     expect(deps.env.HF_HUB_CACHE).toBeUndefined();
-    expect(videoToolsPrompt(deps)).toBe("");
+    expect(videoToolsPrompt(AELLM, deps)).toBe("");
   });
 
   it("keeps a model the computer already had", async () => {

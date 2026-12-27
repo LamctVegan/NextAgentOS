@@ -53,7 +53,8 @@ export const IMAGE_MODEL_CHOICES: Record<ImageProvider, readonly ImageModelChoic
     .map((id) => ({ id, name: id })),
   gensuite: [
     { id: "muse-image", name: "Muse Image" },
-    { id: "google-ai-studio/gemini-3.1-flash-lite-image", name: "Gemini 3.1 Flash Lite Image" },
+    { id: "muse-image-2", name: "Muse 2 Image" },
+    { id: "flow-nano-banana-3", name: "Nano Banana 3" },
     { id: "gpt-image-2", name: "GPT Image 2" },
   ],
 };

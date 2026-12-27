@@ -38,7 +38,7 @@ export const IMAGE_TOOL_DEFINITIONS = [
       properties: {
         prompt: { type: "string", minLength: 1, maxLength: IMAGE_PROMPT_MAX_CHARS, description: "What the image shows: subject, setting, style, lighting." },
         aspect: { type: "string", enum: ["1:1", "16:9", "9:16", "4:3", "3:4"], description: "Shape; square when omitted. 4:3 and 3:4 need aellm or Gensuite." },
-        referenceImages: { type: "array", maxItems: 4, items: { type: "string", maxLength: 1000 }, description: "aellm or Gensuite only. Pictures to follow: each is a path in your working folder, attached:N (Nth image of the person's latest message with images) or made:N (Nth image you made most recently)." },
+        referenceImages: { type: "array", maxItems: 5, items: { type: "string", maxLength: 1000 }, description: "aellm or Gensuite only, up to 4 (5 with Gensuite's Muse image models). Pictures to follow: each is a path in your working folder, attached:N (Nth image of the person's latest message with images) or made:N (Nth image you made most recently)." },
         format: { type: "string", enum: ["gif"], description: "gif makes an animated GIF; only GPT-Image-2.6 models on OpenAI can." },
         frames: { type: "integer", minimum: 2, maximum: 16, description: "GIF frame count; 9 when omitted." },
         frameDurationMs: { type: "integer", minimum: 20, maximum: 2000, description: "GIF milliseconds per frame; 200 when omitted." },

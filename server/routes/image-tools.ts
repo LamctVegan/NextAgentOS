@@ -27,7 +27,7 @@ export const IMAGE_MESSAGES = {
 const requestSchema = z.object({
   prompt: z.string().trim().min(1).max(IMAGE_PROMPT_MAX_CHARS),
   aspect: z.enum(["1:1", "16:9", "9:16", "4:3", "3:4"]).optional(),
-  referenceImages: z.array(z.string().trim().min(1).max(1000)).max(4).optional(),
+  referenceImages: z.array(z.string().trim().min(1).max(1000)).max(5).optional(),
   provider: z.enum(IMAGE_PROVIDERS).optional(),
   format: z.literal("gif").optional(),
   frames: z.number().int().min(2).max(16).optional(),
@@ -84,7 +84,7 @@ type Outcome = { status: number; body: { text: string } | { error: string } };
 export async function generateImageForTurn(raw: unknown, deps: ImageToolDeps, edit?: { image: ImageInput; markup?: ImageInput }): Promise<Outcome> {
   const parsed = requestSchema.safeParse(raw);
   if (!parsed.success) {
-    return { status: 400, body: { error: `generate_image takes a prompt (1 to ${IMAGE_PROMPT_MAX_CHARS} characters), an optional aspect (1:1, 16:9, 9:16, 4:3 or 3:4), up to 4 referenceImages and an optional provider.` } };
+    return { status: 400, body: { error: `generate_image takes a prompt (1 to ${IMAGE_PROMPT_MAX_CHARS} characters), an optional aspect (1:1, 16:9, 9:16, 4:3 or 3:4), up to 4 referenceImages (5 with Gensuite Muse) and an optional provider.` } };
   }
   const { prompt, aspect, provider, format, frames, frameDurationMs, referenceImages } = parsed.data;
   if (!deps.personTurn) return { status: 403, body: { error: IMAGE_MESSAGES.notPerson } };

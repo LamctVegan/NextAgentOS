@@ -139,30 +139,30 @@ describe("Token Codex video", () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it("gives Gensuite all five pictures, and takes them elsewhere if it turns them down", async () => {
+  it("gives muse all five pictures", async () => {
+    const { dir, sources, referenceImages } = await fivePictures();
+    const { call, calls } = setup({ gensuiteKey: "g", tokencodexKey: "t" }, {
+      [`${GENSUITE_API}/videos`]: [Response.json({ items: [{ id: "j" }] })],
+      [`${GENSUITE_API}/videos/j`]: [Response.json({ status: "failed" })],
+    }, sources);
+    await call({ prompt: "p", referenceImages });
+    const sent = JSON.parse(String(calls[0]!.init!.body));
+    expect([sent.videoModel, sent.referenceImageUrls.length]).toEqual(["muse", 5]);
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it("asks muse-2 for more than five pictures, and takes them elsewhere if it turns them down", async () => {
     const { dir, sources, referenceImages } = await fivePictures();
     const upload = () => Response.json({ url: "https://codex.anhlaptrinh.vn/v1/videos/reference-images/a.png" }, { status: 201 });
     const { call, calls } = setup({ gensuiteKey: "g", tokencodexKey: "t" }, {
       [`${GENSUITE_API}/videos`]: [new Response(null, { status: 400 })],
-      [`${TOKENCODEX_API}/videos/reference-images`]: [1, 2, 3, 4, 5].map(upload),
-      ...made(),
-    }, sources);
-    expect((await call({ prompt: "p", referenceImages })).status).toBe(201);
-    expect(JSON.parse(String(calls[0]!.init!.body)).referenceImageUrls).toHaveLength(5);
-    await rm(dir, { recursive: true, force: true });
-  });
-
-  it("sends more than five pictures straight to Token Codex", async () => {
-    const { dir, sources, referenceImages } = await fivePictures();
-    const upload = () => Response.json({ url: "https://codex.anhlaptrinh.vn/v1/videos/reference-images/a.png" }, { status: 201 });
-    const { call, calls } = setup({ gensuiteKey: "g", tokencodexKey: "t" }, {
       [`${TOKENCODEX_API}/videos/reference-images`]: Array.from({ length: 6 }, upload),
       ...made(),
     }, sources);
     expect((await call({ prompt: "p", referenceImages: [...referenceImages, "attached:1"] })).status).toBe(201);
+    const sent = JSON.parse(String(calls[0]!.init!.body));
+    expect([sent.videoModel, sent.referenceImageUrls.length]).toEqual(["muse-2", 6]);
     expect(JSON.parse(String(calls.at(-3)!.init!.body)).images).toHaveLength(6);
-    const without = setup({ gensuiteKey: "g" }, {});
-    expect((await without.call({ prompt: "p", referenceImages: [...referenceImages, "attached:1"] })).status).toBe(409);
     await rm(dir, { recursive: true, force: true });
   });
 

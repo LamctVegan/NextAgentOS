@@ -86,7 +86,7 @@ export async function gensuiteImageFetch(
   }
 }
 
-export type GensuiteVideoModel = "veo3" | "muse" | "muse-2";
+export type GensuiteVideoModel = "veo3" | "muse" | "muse-2" | "muse-video";
 
 export interface GensuiteVideoRequest {
   prompt: string;

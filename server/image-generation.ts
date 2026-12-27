@@ -265,7 +265,8 @@ export async function generateImageWith(
   if (!aellm && slot.provider !== "gensuite" && (references.length || request.aspect === "4:3" || request.aspect === "3:4")) {
     fail("Reference images and the 4:3 and 3:4 shapes need aellm or Gensuite as the image provider", 409, true);
   }
-  if (slot.model === "muse-image" && references.length > 3) fail("Muse Image takes at most 3 reference images", 409, true);
+  const mostReferences = slot.model.startsWith("muse-image") ? 5 : 4;
+  if (references.length > mostReferences) fail(`This image model takes at most ${mostReferences} reference images`, 409, true);
   const gpt26 = supportsImageComplexity(slot);
   if (request.gif && !gpt26) fail("Animated GIFs need a GPT-Image-2.6 model (Sunburst or Flare) on OpenAI", 409, true);
   const complexity = gpt26 ? cfg.imageGen?.complexity : undefined;
