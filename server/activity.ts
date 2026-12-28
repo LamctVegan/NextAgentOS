@@ -96,6 +96,8 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   fill_login: "activity.tool.team.fillLogin",
   find_tool: "activity.tool.team.findTool",
   generate_image: "activity.tool.team.generateImage",
+  padlet: "activity.tool.team.padlet",
+  tiktok_shop: "activity.tool.team.tiktokShop",
   edit_image: "activity.tool.team.editImage",
   generate_video: "activity.tool.team.generateVideo",
   list_bots: "activity.tool.team.listBots",

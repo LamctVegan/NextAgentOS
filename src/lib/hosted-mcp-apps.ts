@@ -1,4 +1,4 @@
-import { CreditCard, Mail, PhoneCall, RadioTower, Smartphone, type LucideIcon } from "lucide-react";
+import { CreditCard, LayoutDashboard, Mail, PhoneCall, RadioTower, Smartphone, type LucideIcon } from "lucide-react";
 
 import bubblavLogo from "@/assets/bubblav/logo.png";
 import whopLogo from "@/assets/whop/logo.png";
@@ -93,6 +93,15 @@ export const HOSTED_MCP_APPS = [
     description: "bubblav.description",
     notice: "bubblav.notice",
     keywords: "bubblav chatbot chat widget website customer support service knowledge base conversations leads analytics",
+  },
+  {
+    id: "padlet",
+    label: "Padlet",
+    url: "https://mcp.padlet.com",
+    icon: { glyph: LayoutDashboard },
+    description: "padlet.description",
+    notice: "padlet.notice",
+    keywords: "padlet board boards dashboard wall post posts",
   },
 ] as const satisfies readonly HostedMcpApp[];
 

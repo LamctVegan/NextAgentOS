@@ -583,6 +583,8 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
           if (persisted.imageGen?.tokencodexKey !== undefined) persisted.imageGen.tokencodexKey = "";
           if (persisted.live?.key !== undefined) persisted.live.key = "";
           if (persisted.treg?.key !== undefined) persisted.treg.key = "";
+          if (persisted.padlet?.key !== undefined) persisted.padlet.key = "";
+          if (persisted.tiktoday?.key !== undefined) persisted.tiktoday.key = "";
           if (persisted.postiz?.key !== undefined) persisted.postiz.key = "";
           saveConfig(persisted);
           configWriteCommitted = true;

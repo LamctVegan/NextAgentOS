@@ -159,6 +159,25 @@ export function SettingsTag({ children }: { children: ReactNode }) {
   return <span data-settings-tag="" className="inline-flex h-4 shrink-0 items-center rounded-full bg-ink/[0.06] px-1.5 text-[11px] font-medium leading-4 text-ink-secondary">{children}</span>;
 }
 
+/** One of a few views of the same page, picked in place. `data` names the attribute each chip carries its id in. */
+export function ChipRow<T extends string>({ data, value, options, onPick }: {
+  data: string;
+  value: T;
+  options: ReadonlyArray<{ id: T; label: string }>;
+  onPick: (id: T) => void;
+}) {
+  return (
+    <div role="group" className="flex flex-wrap gap-1.5">
+      {options.map((option) => (
+        <button key={option.id} type="button" {...{ [data]: option.id }} aria-pressed={value === option.id} onClick={() => onPick(option.id)}
+          className={`cursor-pointer rounded-full px-3 py-1 text-[12px] leading-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60 ${value === option.id ? "bg-ink text-app" : "bg-ink/[0.05] text-ink"}`}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function SettingsGroup({ label, block, actions, footnote, description, children }: {
   label?: string;
   block?: string;
@@ -178,10 +197,10 @@ export function SettingsGroup({ label, block, actions, footnote, description, ch
         <div className="flex flex-col gap-1 px-4">
           {/* The title and its one action share a 28 px line; the description runs 4 under them, the full width, and the
               card follows 8 below (§6.4's section description: the one place a section says more than its title). */}
-          <div className="flex min-h-7 items-center justify-between gap-3">
+          {(label || actions) && <div className="flex min-h-7 items-center justify-between gap-3">
             {label && <h3 id={labelId} className="min-w-0 text-[13px] font-medium leading-[18px] text-ink">{label}</h3>}
             {actions && <div data-settings-actions="" className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
-          </div>
+          </div>}
           {description && <p className="text-[13px] leading-[18px] text-ink-secondary">{description}</p>}
         </div>
       )}

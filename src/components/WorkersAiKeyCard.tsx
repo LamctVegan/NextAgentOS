@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { api, useStore, type ConfigStatus } from "@/state/store";
-import { SETTINGS_INPUT, SettingsField, SettingsFormFoot, SettingsGroup, SettingsRows, StatusDot } from "./SettingsPrimitives";
+import { SETTINGS_INPUT, SettingsField, SettingRow, SettingsFormFoot, SettingsGroup, SettingsRows, StatusDot } from "./SettingsPrimitives";
 
 const TOKEN_URL = "https://dash.cloudflare.com/profile/api-tokens";
 const ACCOUNT_ID = /^[0-9a-f]{32}$/i;
@@ -22,6 +22,7 @@ export function WorkersAiKeyCard({ failureText }: { failureText: (result: { reas
   const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verdict, setVerdict] = useState<{ ok: boolean; text: string } | null>(null);
+  const [open, setOpen] = useState(false);
   const accountId = (account ?? savedAccount).trim();
   const draft = token.trim();
   const clearing = !draft && saved && account === null;
@@ -76,9 +77,15 @@ export function WorkersAiKeyCard({ failureText }: { failureText: (result: { reas
   };
 
   return (
-    <SettingsGroup label={t("decider.workersAi.title")} description={t("decider.workersAi.detail")} block="workers-ai">
+    <SettingsGroup block="workers-ai">
       <SettingsRows>
-        <div className="flex flex-col gap-3 px-4 pb-1 pt-3">
+        <SettingRow title={t("decider.workersAi.title")} subtitle={t("decider.workersAi.detail")}>
+          <button type="button" data-testid="workers-ai-toggle" aria-expanded={open} onClick={() => setOpen(!open)} className="ui-button shrink-0 cursor-pointer">
+            {open ? t("common.close") : saved ? t("keys.row.edit") : t("keys.row.setUp")}
+          </button>
+        </SettingRow>
+        {open && <>
+        <div className="grid gap-3 px-4 pb-1 pt-3 sm:grid-cols-2">
           <SettingsField label={t("decider.workersAi.accountId")}>
             <input
               type="text"
@@ -106,7 +113,7 @@ export function WorkersAiKeyCard({ failureText }: { failureText: (result: { reas
               className={SETTINGS_INPUT}
             />
           </SettingsField>
-          <p className="text-[13px] leading-[18px] text-ink-secondary">
+          <p className="text-[13px] leading-[18px] text-ink-secondary sm:col-span-2">
             <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="cursor-pointer text-accent-text hover:underline focus-visible:underline">{t("decider.workersAi.getKey")}</a>
           </p>
         </div>
@@ -122,6 +129,7 @@ export function WorkersAiKeyCard({ failureText }: { failureText: (result: { reas
             {saving ? t("settings.threads.saving") : clearing ? t("keys.clear") : t("common.save")}
           </button>
         </SettingsFormFoot>
+        </>}
       </SettingsRows>
     </SettingsGroup>
   );

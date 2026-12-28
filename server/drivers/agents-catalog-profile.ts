@@ -34,6 +34,10 @@ export interface CatalogProfile {
   room?: boolean;
   imageGeneration?: boolean;
   videoGeneration?: boolean;
+  /** The person saved a Padlet API key: padlet is mounted. */
+  padlet?: boolean;
+  /** The person saved a TikToday API key: tiktok_shop is mounted. */
+  tiktoday?: boolean;
   /** A cloud computer can be had here (Boat): the meeting tools and reset_cloud_computer are mounted. */
   meetings?: boolean;
   /** The plan's included app hosting reaches this server: publish_app is mounted. */
@@ -61,6 +65,8 @@ export function catalogProfileFromEnv(env: NodeJS.ProcessEnv): CatalogProfile {
     room: env.OMB_ROOM === "1",
     imageGeneration: env.OMB_IMAGE_GENERATION === "1",
     videoGeneration: env.OMB_VIDEO_GENERATION === "1",
+    padlet: env.OMB_PADLET === "1",
+    tiktoday: env.OMB_TIKTODAY === "1",
     meetings: env.OMB_MEETINGS === "1",
     appHosting: env.OMB_APP_HOSTING === "1",
     toolsOff: toolsOffFromEnv(env.OMB_TOOLS_OFF),

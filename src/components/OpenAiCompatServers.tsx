@@ -322,38 +322,39 @@ export function LmStudioServer({ heading = true }: { heading?: boolean } = {}) {
       {heading && <div className="text-[13px] text-ink">{t("lmStudio.title")}</div>}
       <p className={cn("text-[12px] leading-4 text-ink-secondary", heading && "mt-1")}>{t("lmStudio.desc")}</p>
       <div className="mt-2 flex flex-col gap-1.5">
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium leading-[18px] text-ink">
-          {t("lmStudio.port")}
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium leading-[18px] text-ink">
+            {t("lmStudio.port")}
+            <input
+              inputMode="numeric"
+              value={port}
+              onChange={(event) => setPort(event.target.value)}
+              aria-label={t("lmStudio.port")}
+              spellCheck={false}
+              disabled={busy}
+              className={cn(INPUT, "w-20")}
+            />
+          </label>
           <input
-            inputMode="numeric"
-            value={port}
-            onChange={(event) => setPort(event.target.value)}
-            aria-label={t("lmStudio.port")}
-            spellCheck={false}
+            type="password"
+            value={token}
+            onChange={(event) => setToken(event.target.value)}
+            placeholder={t("lmStudio.token")}
+            aria-label={t("lmStudio.token")}
+            autoComplete="off"
             disabled={busy}
-            className={INPUT}
+            className={cn(INPUT, "min-w-40 flex-1")}
           />
-        </label>
-        <input
-          type="password"
-          value={token}
-          onChange={(event) => setToken(event.target.value)}
-          placeholder={t("lmStudio.token")}
-          aria-label={t("lmStudio.token")}
-          autoComplete="off"
-          disabled={busy}
-          className={INPUT}
-        />
-        <p className="text-[12px] leading-4 text-ink-secondary">{t("lmStudio.tokenHint")}</p>
-        {url && <p className="truncate text-[12px] leading-4 text-ink-secondary">{url}</p>}
-        <button
-          type="button"
-          onClick={add}
-          disabled={busy || !url || present}
-          className="ui-button self-end"
-        >
-          {busy ? t("lmStudio.adding") : t("lmStudio.add")}
-        </button>
+          <button
+            type="button"
+            onClick={add}
+            disabled={busy || !url || present}
+            className="ui-button shrink-0"
+          >
+            {busy ? t("lmStudio.adding") : t("lmStudio.add")}
+          </button>
+        </div>
+        <p className="text-[12px] leading-4 text-ink-secondary">{t("lmStudio.tokenHint")}{url && <span className="block truncate">{url}</span>}</p>
         {present && <p className="text-[12px] text-ink-secondary">{t("lmStudio.added")}</p>}
       </div>
       {error && <div className="mt-1 text-[12px] text-danger">{error}</div>}

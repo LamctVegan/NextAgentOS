@@ -7,7 +7,7 @@ import { Select } from "./Select";
 type Recovery = NonNullable<ConfigStatus["automaticRecovery"]>;
 
 /** Backup model: one card of rows. It saves as you go (§6.11): turning it off saves at once, and turning it on saves as
- * soon as a model is chosen; until then the model row says what is missing. The provider and model rows show only while
+ * soon as a model is chosen; until then their row says what is missing. The provider and model row shows only while
  * the switch is on. */
 export function AutomaticRecoverySettings() {
   const { state, dispatch } = useStore();
@@ -55,7 +55,7 @@ export function AutomaticRecoverySettings() {
     : saving ? <span role="status">{t("settings.threads.saving")}</span>
     : value.enabled && !ready ? t("settings.recovery.required") : undefined;
   return (
-    <SettingsRows selectWidth={200}>
+    <SettingsRows selectWidth={170}>
       <SettingRow title={t("settings.recovery.enable")}
         subtitle={<span id="automatic-recovery-help">{t("settings.recovery.short")}{" "}<LearnMore onClick={() => setMore((open) => !open)} /></span>}
         message={more || (!value.enabled && error) ? <span data-recovery-more="" className="flex flex-col gap-1">
@@ -70,7 +70,8 @@ export function AutomaticRecoverySettings() {
         <Switch id="automatic-recovery-enabled" checked={value.enabled} disabled={saving || !state.config} aria-label={t("settings.recovery.enable")}
           aria-describedby="automatic-recovery-help" onClick={() => change({ ...value, enabled: !value.enabled })} />
       </SettingRow>
-      {value.enabled && <SettingRow title={t("settings.recovery.engine")}>
+      {value.enabled && <SettingRow title={t("settings.recovery.engine")} message={status} className="py-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
         <Select id="automatic-recovery-engine" aria-label={t("settings.recovery.engine")} value={value.backup?.instanceId ?? ""} disabled={saving}
           onChange={(event) => change({ enabled: value.enabled, ...(event.target.value ? { backup: { instanceId: event.target.value, model: "" } } : {}) })}>
           <option value="">{t("settings.recovery.chooseEngine")}</option>
@@ -78,14 +79,13 @@ export function AutomaticRecoverySettings() {
           {engines.map((instance) => <option key={instance.instanceId} value={instance.instanceId}
             disabled={!instance.models.options.some((model) => instance.snapshot.authenticated !== false || model.custom)}>{instance.displayName}</option>)}
         </Select>
-      </SettingRow>}
-      {value.enabled && <SettingRow title={t("settings.recovery.model")} message={status}>
         <Select id="automatic-recovery-model" aria-label={t("settings.recovery.model")} value={value.backup?.model ?? ""} disabled={saving || !engine}
           onChange={(event) => change({ enabled: value.enabled, backup: { instanceId: engine!.instanceId, model: event.target.value } })}>
           <option value="">{t("settings.recovery.chooseModel")}</option>
           {value.backup?.model && !ready && <option value={value.backup.model} disabled>{t("settings.recovery.unavailable", { name: value.backup.model })}</option>}
           {models.map((model) => <option key={model.id} value={model.id}>{model.label}</option>)}
         </Select>
+        </div>
       </SettingRow>}
     </SettingsRows>
   );

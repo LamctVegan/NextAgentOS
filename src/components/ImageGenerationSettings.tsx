@@ -123,7 +123,7 @@ export function ImageGenerationSettings() {
           {statusText}
         </span>}>
         {more && <p data-image-gen-more="" className="px-4 text-[12px] leading-4 text-ink-secondary">{t("imageGen.intro")}</p>}
-        <SettingsRows selectWidth={200}>
+        <SettingsRows selectWidth={170}>
           <SlotRow
             slot="primary" provider={primary.provider} model={primary.model} configured={primary.configured} openrouterModels={openrouterModels}
             disabled={saving || !state.config} onProvider={chooseProvider} onModel={(model) => void save({ imageGen: { primary: { provider: primary.provider, model } } })}
@@ -132,7 +132,7 @@ export function ImageGenerationSettings() {
             slot="fallback" provider={fallback?.provider ?? null} model={fallback?.model ?? ""} configured={fallback?.configured === true} exclude={primary.provider} openrouterModels={openrouterModels}
             disabled={saving || !state.config} onProvider={chooseProvider} onModel={(model) => fallback && void save({ imageGen: { fallback: { provider: fallback.provider, model } } })}
           />
-          <SettingRow title={t("imageGen.maxPerTurn.label")} subtitle={t("imageGen.maxPerTurn.help")} message={error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
+          <SettingRow title={t("imageGen.maxPerTurn.label")} message={error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
             <Select
               data-testid="image-gen-max"
               value={String(status?.maxPerTurn ?? IMAGE_MAX_PER_TURN_DEFAULT)}
@@ -159,10 +159,15 @@ export function ImageGenerationSettings() {
         </SettingsRows>
       </SettingsGroup>
 
-      {providers.map((provider) => <ProviderKeyCard key={provider} provider={provider} status={status}
-        // A first key makes its provider the base, but never takes the place of one that already works.
-        onKeySaved={always.includes(provider) && primary.provider !== provider && !primary.configured ? () => chooseProvider("primary", provider) : undefined} />)}
-      <ProviderKeyCard provider="tokencodex" status={status} />
+      <SettingsGroup label={t("settings.ai.tab.keys")} block="images-keys">
+        <SettingsRows>
+          {providers.map((provider) => <ProviderKeyCard key={provider} provider={provider} status={status}
+            chosen={provider === primary.provider || provider === fallback?.provider}
+            // A first key makes its provider the base, but never takes the place of one that already works.
+            onKeySaved={always.includes(provider) && primary.provider !== provider && !primary.configured ? () => chooseProvider("primary", provider) : undefined} />)}
+          <ProviderKeyCard provider="tokencodex" status={status} />
+        </SettingsRows>
+      </SettingsGroup>
     </>
   );
 }
@@ -179,12 +184,11 @@ function SlotRow({ slot, provider, model, configured, exclude, openrouterModels,
   onModel: (model: string) => void;
 }) {
   const label = t(slot === "primary" ? "imageGen.primary.label" : "imageGen.fallback.label");
+  const needs = provider && !configured ? t(provider === "custom" ? "imageGen.slot.needsConnection" : "imageGen.slot.needsKey") : null;
+  const builtin = provider === "openrouter" && openrouterModels?.source === "builtin" ? t("decider.model.builtinNote") : null;
   return (
-    <>
-      <SettingRow
-        title={label}
-        subtitle={provider && !configured ? t(provider === "custom" ? "imageGen.slot.needsConnection" : "imageGen.slot.needsKey") : t(slot === "primary" ? "imageGen.primary.help" : "imageGen.fallback.help")}
-      >
+    <SettingRow title={label} subtitle={needs || builtin ? [needs, builtin].filter(Boolean).join(" ") : undefined}>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Select
           data-testid={`image-gen-${slot}`}
           value={provider ?? ""}
@@ -195,13 +199,13 @@ function SlotRow({ slot, provider, model, configured, exclude, openrouterModels,
           {slot === "fallback" && <option value="">{t("imageGen.fallback.none")}</option>}
           {IMAGE_PROVIDERS.filter((option) => option !== exclude).map((option) => <option key={option} value={option}>{PROVIDER_LABEL[option]}</option>)}
         </Select>
-      </SettingRow>
-      {provider && <ModelRow slot={slot} slotLabel={label} provider={provider} model={model} openrouterModels={openrouterModels} disabled={disabled} onModel={onModel} />}
-    </>
+        {provider && <ModelPicker slot={slot} slotLabel={label} provider={provider} model={model} openrouterModels={openrouterModels} disabled={disabled} onModel={onModel} />}
+      </div>
+    </SettingRow>
   );
 }
 
-function ModelRow({ slot, slotLabel, provider, model, openrouterModels, disabled, onModel }: {
+function ModelPicker({ slot, slotLabel, provider, model, openrouterModels, disabled, onModel }: {
   slot: Slot;
   slotLabel: string;
   provider: ImageProvider;
@@ -225,11 +229,7 @@ function ModelRow({ slot, slotLabel, provider, model, openrouterModels, disabled
     onModel(value);
   };
   return (
-    <SettingRow
-      title={t("decider.model.label")}
-      subtitle={provider === "openrouter" && openrouterModels?.source === "builtin" ? t("decider.model.builtinNote") : undefined}
-    >
-      <div className="flex flex-wrap items-center justify-end gap-2">
+    <>
         {choices.length > 0 && (
           <Select
             data-testid={`image-gen-${slot}-model`}
@@ -264,13 +264,13 @@ function ModelRow({ slot, slotLabel, provider, model, openrouterModels, disabled
             className={cn(SETTINGS_INLINE_INPUT, "w-[200px] text-left")}
           />
         )}
-      </div>
-    </SettingRow>
+    </>
   );
 }
 
-function ProviderKeyCard({ provider, status, onKeySaved }: { provider: KeyCard; status: ImageGenStatus | undefined; onKeySaved?: () => void }) {
+function ProviderKeyCard({ provider, status, chosen = false, onKeySaved }: { provider: KeyCard; status: ImageGenStatus | undefined; chosen?: boolean; onKeySaved?: () => void }) {
   const { dispatch } = useStore();
+  const [opened, setOpened] = useState<boolean | null>(null);
   const [value, setValue] = useState("");
   const [url, setUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -302,12 +302,18 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: KeyCard; 
       setSaving(false);
     }
   };
+  // A provider in use that still lacks its key asks for it; every other card is one line until it is opened.
+  const open = opened ?? (chosen && !configured);
   const saveKey = (key: string) => run(async () => {
     if (provider === "xai" || provider === "openrouter") return saveCredential(provider, key, false);
     return window.ogb?.setCredential && own
       ? window.ogb.setCredential(own.credential, key)
       : api("/api/config", { method: "PUT", body: JSON.stringify(own!.patch(key)) });
-  }).then((saved) => { if (saved && key) onKeySaved?.(); });
+  }).then((saved) => {
+    if (!saved) return;
+    setOpened(true);
+    if (key) onKeySaved?.();
+  });
   const saveUrl = () => run(async () => {
     const normalized = customUrl.trim() ? normalizeImageGenerationUrl(customUrl.trim()) : "";
     return api("/api/config", { method: "PUT", body: JSON.stringify({ imageGen: { customUrl: normalized } }) });
@@ -327,12 +333,22 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: KeyCard; 
   };
 
   const keyState = t(configured ? "imageGen.key.saved" : provider === "custom" ? "imageGen.key.optional" : "imageGen.key.missing");
-  // The provider fold's key form (§6.5), in a card of its own: "Key", the field, its status under it, one line ending in
-  // Get a key, then the buttons right-aligned 8 below. No divider inside: it is one form.
+  const name = provider === "tokencodex" ? t("imageGen.tokencodex.title") : PROVIDER_LABEL[provider];
+  const toggle = (
+    <button type="button" data-image-key-toggle={provider} aria-expanded={open} onClick={() => setOpened(!open)} className="ui-button shrink-0">
+      {open ? t("common.close") : configured ? t("keys.row.edit") : t("keys.row.add")}
+    </button>
+  );
+  // The provider fold's key form (§6.5): "Key", the field, its status under it, one line ending in Get a key, then the
+  // buttons right-aligned 8 below.
   return (
-    <SettingsGroup label={provider === "tokencodex" ? t("imageGen.tokencodex.title") : PROVIDER_LABEL[provider]} block={`images-${provider}`}>
-      <SettingsRows>
-        <div className="flex flex-col gap-2 px-4 pb-4 pt-3" data-image-key-form="">
+    <div data-settings-block={`images-${provider}`}>
+      <SettingRow title={name} className="py-2">
+        {!open && <span className="text-[13px] leading-[18px] text-ink-secondary">{keyState}</span>}
+        {toggle}
+      </SettingRow>
+      {open && (
+        <div className="flex flex-col gap-2 px-4 pb-4" data-image-key-form="">
           {provider === "custom" && (
             <SettingsField label={t("imageGen.custom.url")}>
               <input
@@ -383,8 +399,8 @@ function ProviderKeyCard({ provider, status, onKeySaved }: { provider: KeyCard; 
             </button>
           </div>
         </div>
-      </SettingsRows>
-    </SettingsGroup>
+      )}
+    </div>
   );
 }
 

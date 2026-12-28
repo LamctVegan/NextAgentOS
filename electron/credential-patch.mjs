@@ -31,6 +31,8 @@ export const CREDENTIAL_PATCH = {
   tokencodexApiKey: (value) => ({ imageGen: { tokencodexKey: value } }),
   openaiLiveKey: (value) => ({ live: { key: value } }),
   tregApiKey: (value) => ({ treg: { key: value } }),
+  padletApiKey: (value) => ({ padlet: { key: value } }),
+  tiktodayApiKey: (value) => ({ tiktoday: { key: value } }),
   postizApiKey: (value) => ({ postiz: { key: value } }),
 };
 

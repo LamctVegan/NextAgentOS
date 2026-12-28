@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
@@ -14,6 +14,7 @@ import { CacheKeepWarmSettings } from "../../CacheKeepWarmSettings";
 import { TeamPeopleCard } from "../../CloudAccountSettings";
 import { CloudKeepHere } from "../../CloudKeepHere";
 import { CustomDomainSettings } from "../../CustomDomainSettings";
+import { cn } from "@/lib/cn";
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import { DecisionModelSettings } from "../../DecisionModelSettings";
 import { DisplayNameSetting } from "../../DisplayNameSetting";
@@ -27,8 +28,8 @@ import { PlaceLookRows } from "../../PlaceLookCard";
 import { ProfileFields } from "../../ProfileSettings";
 import { RoomTurnTimeoutSettings } from "../../RoomTurnTimeoutSettings";
 import { SavedStepsRow } from "../../SavedStepsRow";
-import { Card, SettingRow, SettingsDisclosureRow, SettingsFoldRow, SettingsGroup, SettingsLinkRow, SettingsRows } from "../../SettingsPrimitives";
-import { KEY_SECTIONS } from "../../keys/key-catalog";
+import { Card, SettingRow, SettingsDisclosureRow, SettingsGroup, SettingsLinkRow, SettingsRows, ChipRow } from "../../SettingsPrimitives";
+import { useKeyFocus } from "../../keys/key-focus";
 import { DesktopKinds } from "../DesktopKinds";
 import { SkillsSection } from "../../SkillsSection";
 import { ThreadConcurrencySettings } from "../../ThreadConcurrencySettings";
@@ -117,48 +118,58 @@ function useConnectedAppCount(): number | null {
   return count;
 }
 
-/** A part of the AI page folded to one row; a search or a link to `anchor` opens it. */
-function FoldSection({ id, anchor, title, value, children }: { id: string; anchor: string; title: string; value?: string; children: ReactNode }) {
-  const { anchor: asked } = useSettingsShell();
-  const [open, setOpen] = useState(asked === anchor);
-  useEffect(() => { if (asked === anchor) setOpen(true); }, [asked, anchor]);
-  return <>
-    <SettingsGroup block={`${anchor}-fold`}>
-      <SettingsRows>
-        <SettingsFoldRow id={id} title={title} value={value} open={open} onToggle={() => setOpen(!open)} />
-      </SettingsRows>
-    </SettingsGroup>
-    {open && children}
-  </>;
+type AiTab = "models" | "keys" | "advanced";
+const AI_TAB_LABELS = { models: "settings.ai.tab.models", keys: "settings.ai.tab.keys", advanced: "settings.ai.tab.advanced" } as const;
+const ADVANCED_ANCHORS = ["backup-model", "routing", "images"] as const;
+type AiAdvanced = (typeof ADVANCED_ANCHORS)[number];
+const ADVANCED_LABELS = { "backup-model": "settings.ai.backupModel", routing: "settings.ai.routing", images: "settings.ai.images" } as const;
+
+const advancedAnchor = (anchor: string | null | undefined): AiAdvanced | undefined => ADVANCED_ANCHORS.find((id) => id === anchor);
+
+function aiTab(anchor: string | null | undefined): AiTab {
+  if (anchor === "ai-keys") return "keys";
+  return advancedAnchor(anchor) ? "advanced" : "models";
 }
 
 export function AiPage() {
-  const { anchor } = useSettingsShell();
+  const { ctx, anchor } = useSettingsShell();
   const [more, setMore] = useState(false);
-  const count = KEY_SECTIONS.filter((section) => section.id !== "ai").length;
+  const [tab, setTab] = useState<AiTab>(() => aiTab(anchor));
+  const focus = useKeyFocus();
+  const [part, setPart] = useState<AiAdvanced>(() => advancedAnchor(anchor) ?? "backup-model");
+  useEffect(() => { const asked = advancedAnchor(anchor); if (asked) setPart(asked); }, [anchor]);
+  const parts = ADVANCED_ANCHORS.filter((id) => ctx.advanced || id === anchor);
+  const shownPart = parts.includes(part) ? part : parts[0];
+  useEffect(() => { if (anchor) setTab(aiTab(anchor)); }, [anchor]);
+  useEffect(() => { if (focus) setTab("keys"); }, [focus]);
+  const tabs: AiTab[] = ctx.advanced || aiTab(anchor) === "advanced" ? ["models", "keys", "advanced"] : ["models", "keys"];
   return <>
     <AdminOnly>
-      <FoldSection id="ai-providers" anchor="providers" title={t("settings.ai.providers")}>
+      <div role="tablist" className="flex gap-1 border-b border-ink/10">
+        {tabs.map((id) => (
+          <button key={id} type="button" role="tab" data-ai-tab={id} aria-selected={tab === id} onClick={() => setTab(id)}
+            className={cn("-mb-px cursor-pointer border-b-2 px-3 py-2 text-[13px] leading-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60",
+              tab === id ? "border-ink font-medium text-ink" : "border-transparent text-ink-secondary")}>
+            {t(AI_TAB_LABELS[id])}
+          </button>
+        ))}
+      </div>
+      {tab === "models" && (
         <div data-settings-block="providers" className="flex scroll-mt-4 flex-col gap-6">
           <EnginesSettings simple more={{ id: "ai-more", open: more, onToggle: () => setMore((open) => !open) }} />
         </div>
-      </FoldSection>
-      <FoldSection id="ai-other-services" anchor="ai-keys" title={t("settings.ai.otherServices")} value={String(count)}>
-        <SettingsGroup block="ai-keys">
+      )}
+      {tab === "keys" && (
+        <div data-settings-block="ai-keys">
           <KeysPage bare exclude={anchor === "ai-keys" ? [] : ["ai"]} />
-        </SettingsGroup>
-      </FoldSection>
-      <AdvancedSection anchor="backup-model">
-        <FoldSection id="ai-backup-model" anchor="backup-model" title={t("settings.ai.backupModel")}>
-          <SettingsGroup block="backup-model"><AutomaticRecoverySettings /></SettingsGroup>
-        </FoldSection>
-      </AdvancedSection>
-      <AdvancedSection anchor="routing">
-        <FoldSection id="ai-routing" anchor="routing" title={t("settings.ai.routing")}><DecisionModelSettings /></FoldSection>
-      </AdvancedSection>
-      <AdvancedSection anchor="images">
-        <FoldSection id="ai-images" anchor="images" title={t("settings.ai.images")}><ImageGenerationSettings /></FoldSection>
-      </AdvancedSection>
+        </div>
+      )}
+      {tab === "advanced" && <>
+        {parts.length > 1 && <ChipRow data="data-ai-part" value={shownPart} onPick={setPart} options={parts.map((id) => ({ id, label: t(ADVANCED_LABELS[id]) }))} />}
+        {shownPart === "backup-model" && <SettingsGroup block="backup-model"><AutomaticRecoverySettings /></SettingsGroup>}
+        {shownPart === "routing" && <DecisionModelSettings />}
+        {shownPart === "images" && <ImageGenerationSettings />}
+      </>}
     </AdminOnly>
   </>;
 }

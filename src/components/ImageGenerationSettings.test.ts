@@ -41,6 +41,10 @@ async function type(label: string, value: string) {
   return input;
 }
 
+async function openKey(provider: string) {
+  await act(async () => { container.querySelector<HTMLButtonElement>(`[data-image-key-toggle="${provider}"]`)!.click(); });
+}
+
 const sentPatches = () => fixture.api.mock.calls
   .filter(([, init]) => (init as RequestInit | undefined)?.method === "PUT")
   .map(([path, init]) => [path, JSON.parse(String((init as RequestInit).body))]);
@@ -73,7 +77,7 @@ describe("Image generation settings", () => {
     expect(view.querySelector('input[aria-label="Gemini API key"]')).toBeNull();
   });
 
-  it("names the backup when only the backup can run, and shows a key field for each chosen provider", async () => {
+  it("names the backup when only the backup can run, and keeps a saved key to one line until opened", async () => {
     const view = await mount({
       configured: false, ready: true, xaiConfigured: true,
       primary: { provider: "gemini", model: "gemini-2.5-flash-image", configured: false },
@@ -81,6 +85,8 @@ describe("Image generation settings", () => {
     });
     expect(view.textContent).toContain("Ready with the backup only · images are made with Grok (xAI)");
     expect(view.querySelector('input[aria-label="Gemini API key"]')).not.toBeNull();
+    expect(view.querySelector('input[aria-label="Grok (xAI) API key"]')).toBeNull();
+    await openKey("xai");
     expect(view.querySelector('input[aria-label="Grok (xAI) API key"]')).not.toBeNull();
     expect(view.textContent).toContain("also used");
   });
@@ -143,6 +149,7 @@ describe("Image generation settings", () => {
       return path === "/api/images/openrouter-models" ? LIVE : {};
     });
     const view = await mount({ configured: true, ready: true, openrouterConfigured: true, primary: { provider: "openrouter", model: "acme/nope-9", configured: true }, fallback: null });
+    await openKey("openrouter");
     const button = [...view.querySelectorAll("button")].find((item) => item.textContent === "Test")!;
     await act(async () => { button.click(); });
     expect(fixture.api).toHaveBeenCalledWith("/api/images/test", { method: "POST", body: JSON.stringify({ provider: "openrouter" }) });
@@ -157,6 +164,7 @@ describe("Image generation settings", () => {
     });
     const tested = { configured: true, ready: true, openrouterConfigured: true, primary: { provider: "openrouter" as const, model: "acme/nope-9", configured: true }, fallback: null };
     const view = await mount(tested);
+    await openKey("openrouter");
     await act(async () => { [...view.querySelectorAll("button")].find((item) => item.textContent === "Test")!.click(); });
     expect(view.textContent).toContain("OpenRouter has no model acme/nope-9.");
     fixture.config = { imageGen: { ...tested, primary: { ...tested.primary, model: "acme/painter-9" } } } as ConfigStatus;

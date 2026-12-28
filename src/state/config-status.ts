@@ -31,6 +31,10 @@ export interface ConfigStatus {
   toolGroups?: ToolGroup[];
   /** The person's own treg key for research: configured or not, never the key. */
   treg?: SavedKey;
+  /** The person's Padlet API key: configured or not, never the key. */
+  padlet?: SavedKey;
+  /** The person's TikToday API key: configured or not, never the key. */
+  tiktoday?: SavedKey;
   /** The Postiz organisation API key, and the Postiz server it belongs to when it is not Postiz Cloud. */
   postiz?: SavedKey & { url?: string };
   /** `everyClaudeBot`: the key runs every Claude bot, not only "Claude (API key)". */

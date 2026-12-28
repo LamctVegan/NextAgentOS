@@ -223,6 +223,10 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   childEnv.OMB_BUG_REPORT_URL = /^http:\/\/127\.0\.0\.1:\d{1,5}\/[A-Za-z0-9/_-]*$/.test(bugReportUrl) ? bugReportUrl : "http://127.0.0.1:9/api/bug-reports";
   const tregUrl = parentEnv.OMB_TREG_URL?.trim() ?? "";
   if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(tregUrl)) childEnv.OMB_TREG_URL = tregUrl;
+  const padletUrl = parentEnv.OMB_PADLET_API_URL?.trim() ?? "";
+  if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(padletUrl)) childEnv.OMB_PADLET_API_URL = padletUrl;
+  const tiktodayUrl = parentEnv.OMB_TIKTODAY_API_URL?.trim() ?? "";
+  if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(tiktodayUrl)) childEnv.OMB_TIKTODAY_API_URL = tiktodayUrl;
   // Loopback only, for harness mechanics: a fake ElevenLabs the measurement
   // substrate can drive without a key. Never a real address.
   const elevenApi = parentEnv.OMB_ELEVENLABS_API?.trim() ?? "";

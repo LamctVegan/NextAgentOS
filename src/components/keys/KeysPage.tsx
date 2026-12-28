@@ -1,4 +1,4 @@
-import { SettingsFoldRow, SettingsRows } from "../SettingsPrimitives";
+import { ChipRow, SettingsMark } from "../SettingsPrimitives";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, Search } from "lucide-react";
 import { useStore, type ConfigStatus } from "@/state/store";
@@ -13,7 +13,7 @@ import { OllamaServer } from "../OllamaServer";
 import { KEY_CATALOG, KEY_SECTIONS, keyHidden, keyMatches, savedState, type KeyEntry, type KeyId, type KeySectionId } from "./key-catalog";
 import { finishKeyFocus, useKeyFocus, type KeyFocusRequest } from "./key-focus";
 import { AnthropicEveryClaudeBot, OpenAiCompatUrl, OpenCodeProviderKeys, VpsConnection } from "./KeyPanels";
-import { KEY_CONTENT, KEY_ROW, KeyRow, MaskedKey, RowHeading, type KeyStatus } from "./KeyRow";
+import { KEY_CONTENT, KEY_ROW, KeyRow, MaskedKey, RowHeading, type KeyStatus, KeyMarkIcon, KeyStatusChip } from "./KeyRow";
 
 const CARD = "rounded-xl bg-card in-data-[settings-look=simple]:rounded-[12px] in-data-[settings-look=simple]:border-[0.5px] in-data-[settings-look=simple]:border-(--settings-edge) in-data-[settings-look=simple]:bg-menu";
 const HIGHLIGHT_MS = 1600;
@@ -112,6 +112,69 @@ function KeySection({ id, rows, open, onToggle }: { id: KeySectionId; rows: KeyE
   );
 }
 
+function SearchField({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
+  return (
+    <div className="flex h-8 items-center gap-2 rounded-lg bg-ink/[0.05] px-[9px] focus-within:ring-2 focus-within:ring-focus/60">
+      <Search size={15} aria-hidden="true" className="shrink-0 text-ink-secondary" />
+      <input
+        data-keys-search
+        type="text"
+        value={query}
+        onChange={(event) => onQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !query) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onQuery("");
+        }}
+        placeholder={t("keys.search.placeholder")}
+        aria-label={t("keys.search.aria")}
+        autoComplete="off"
+        spellCheck={false}
+        className="w-full min-w-0 bg-transparent text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none"
+      />
+    </div>
+  );
+}
+
+/** One service on one line; its field or panel shows only while it is the open one. */
+function FlatKeyItem({ entry, open, onToggle }: { entry: KeyEntry; open: boolean; onToggle: () => void }) {
+  const { state } = useStore();
+  const saved = savedState(entry, state.config);
+  const isConnected = connected(entry, state.config);
+  const status: KeyStatus = isConnected ? { tone: "ok", text: saved.last4 ? `••••${saved.last4}` : t("keys.connected") } : null;
+  const toggle = (
+    <button type="button" data-key-toggle={entry.id} aria-expanded={open} onClick={onToggle} className="ui-button shrink-0">
+      {open ? t("common.close") : isConnected ? t("keys.row.edit") : entry.kind === "panel" || entry.kind === "elsewhere" ? t("keys.row.setUp") : t("keys.row.add")}
+    </button>
+  );
+  if (open) {
+    return (
+      <div data-key-item={entry.id} className="flex items-start">
+        <div className="min-w-0 flex-1"><KeyCatalogRow entry={entry} visible /></div>
+        <div className="py-3 pr-4">{toggle}</div>
+      </div>
+    );
+  }
+  return (
+    <div data-key-item={entry.id} className="flex items-center gap-3 px-4 py-2">
+      <span data-settings-slot="" className="flex size-8 shrink-0 items-center justify-center"><SettingsMark><KeyMarkIcon entry={entry} /></SettingsMark></span>
+      <span className="shrink-0 text-[14px] leading-5 text-ink">{t(entry.labelKey)}</span>
+      <span title={t(entry.purposeKey)} className="min-w-0 flex-1 truncate text-[13px] leading-[18px] text-ink-secondary">{t(entry.purposeKey)}</span>
+      <KeyStatusChip status={status} />
+      {toggle}
+    </div>
+  );
+}
+
+function FlatKeys({ entries, open, onToggle }: { entries: KeyEntry[]; open: KeyId | null; onToggle: (id: KeyId) => void }) {
+  return (
+    <div className={cn(CARD, "flex flex-col divide-y divide-hairline/40")}>
+      {entries.map((entry) => <FlatKeyItem key={entry.id} entry={entry} open={open === entry.id} onToggle={() => onToggle(entry.id)} />)}
+    </div>
+  );
+}
+
 function landOn(page: HTMLElement | null, request: KeyFocusRequest, section: KeySectionId): boolean {
   const row = request.row ? page?.querySelector<HTMLElement>(`[data-key-row="${request.row}"]`) : page?.querySelector<HTMLElement>(`[data-keys-section="${section}"]`);
   if (!row || row.closest("[hidden]")) return false;
@@ -124,25 +187,30 @@ function landOn(page: HTMLElement | null, request: KeyFocusRequest, section: Key
   return true;
 }
 
-/** `bare`: inside AI's Other services, every section is a fold row in one card; `exclude`: sections listed elsewhere
+/** `bare`: AI's connections tab, one flat list with the connected services first; `exclude`: sections listed elsewhere
  * (AI providers are AI's own Providers list), unless a search or a link asks for a key in one. */
 export function KeysPage({ bare = false, exclude = [] }: { bare?: boolean; exclude?: KeySectionId[] } = {}) {
   const { state } = useStore();
   const catalog = KEY_CATALOG.filter((entry) => entry.id !== "box");
   const [query, setQuery] = useState("");
-  // Inside Other services only AI providers, listed when a key is asked for, starts open; a header already counts its connections.
+  const focus = useKeyFocus();
+  const [openRow, setOpenRow] = useState<KeyId | null>(() => focus?.row ?? null);
+  const [filter, setFilter] = useState<KeySectionId | null>(null);
+  // Which services lead the list is settled on arrival, so a row does not jump away as its key is saved.
+  const [first] = useState<ReadonlySet<KeyId>>(() => new Set(catalog.filter((entry) => connected(entry, state.config)).map((entry) => entry.id)));
   const [open, setOpen] = useState<ReadonlySet<KeySectionId>>(() => new Set(
     KEY_SECTIONS.filter((section) => section.id === "ai" || (!bare && catalog.some((entry) => entry.section === section.id && connected(entry, state.config))))
       .map((section) => section.id),
   ));
   const pageRef = useRef<HTMLDivElement>(null);
-  const focus = useKeyFocus();
   const q = query.trim().toLowerCase();
 
   useEffect(() => {
     if (!focus) return;
     const section = catalog.find((entry) => entry.id === focus.row)?.section ?? "ai";
     setQuery("");
+    setFilter(null);
+    if (focus.row) setOpenRow(focus.row);
     setOpen((current) => current.has(section) ? current : new Set([...current, section]));
     let frame = 0;
     let tries = 0;
@@ -161,58 +229,40 @@ export function KeysPage({ bare = false, exclude = [] }: { bare?: boolean; exclu
     return own.length > 0 ? [{ id: section.id, rows: own }] : [];
   });
 
-  const toggle = (id: KeySectionId) => setOpen((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    return next;
-  });
   if (bare) {
+    const shown = q ? catalog.filter((entry) => keyMatches(entry, q, state.config) && !keyHidden(entry.id, state.config)) : sections.flatMap((section) => section.rows);
+    const listed = shown.filter((entry) => q !== "" || filter === null || entry.section === filter);
+    const lead = listed.filter((entry) => first.has(entry.id));
+    const rest = listed.filter((entry) => !first.has(entry.id));
+    const toggleRow = (id: KeyId) => setOpenRow((current) => current === id ? null : id);
     return (
-      <div ref={pageRef} data-keys-page="">
-        {/* The key rows inside lead with their provider's mark, so every row of this card keeps the 32 px slot column
-            (empty on the fold rows), and the card has one text edge and one divider inset (§6.5). */}
-        <SettingsRows icons>
-          {sections.map(({ id, rows: sectionRows }) => {
-            const section = KEY_SECTIONS.find((candidate) => candidate.id === id)!;
-            const count = sectionRows.filter((entry) => connected(entry, state.config)).length;
-            return (
-              <SettingsFoldRow key={id} id={`keys-${id}`} title={t(section.titleKey)} subtitle={t(section.purposeKey)} leading={<span aria-hidden="true" />}
-                value={count > 0 ? t("keys.section.connected", { count }) : undefined} open={open.has(id)} onToggle={() => toggle(id)}>
-                <div data-keys-section={id} className="flex flex-col gap-0.5 py-1.5">
-                  {sectionRows.map((entry) => <KeyCatalogRow key={entry.id} entry={entry} visible={open.has(id)} />)}
-                  {id === "voice" && <VoiceEveryReplySetting />}
-                </div>
-              </SettingsFoldRow>
-            );
-          })}
-        </SettingsRows>
+      <div ref={pageRef} data-keys-page="" className="flex flex-col gap-3">
+        <SearchField query={query} onQuery={setQuery} />
+        {!q && (
+          <ChipRow data="data-keys-filter" value={filter ?? "all"} onPick={(id) => setFilter(id === "all" ? null : id)}
+            options={[{ id: "all" as const, label: t("keys.filter.all") }, ...sections.map((section) => ({ id: section.id, label: t(KEY_SECTIONS.find((known) => known.id === section.id)!.titleKey) }))]} />
+        )}
+        {listed.length === 0 && <p data-keys-empty className="px-1 text-[13px] leading-[18px] text-ink-secondary">{t("keys.search.none", { query: query.trim() })}</p>}
+        {lead.length > 0 && (
+          <section data-keys-group="connected" className="flex flex-col gap-1">
+            <h3 className="px-1 text-[12px] leading-4 text-ink-secondary">{t("keys.connected")}</h3>
+            <FlatKeys entries={lead} open={openRow} onToggle={toggleRow} />
+          </section>
+        )}
+        {rest.length > 0 && (
+          <section data-keys-group="other" className="flex flex-col gap-1">
+            <h3 className="px-1 text-[12px] leading-4 text-ink-secondary">{t("keys.group.other")}</h3>
+            <FlatKeys entries={rest} open={openRow} onToggle={toggleRow} />
+          </section>
+        )}
+        {(filter === "voice" && !q) && <div className={CARD}><VoiceEveryReplySetting /></div>}
       </div>
     );
   }
   return (
     <div ref={pageRef} data-keys-page className="flex flex-col gap-4">
       <p className="text-[13px] leading-[18px] text-ink-secondary">{t("settings.connections.subtitle")}</p>
-      <div className="flex h-8 items-center gap-2 rounded-lg bg-ink/[0.05] px-[9px] focus-within:ring-2 focus-within:ring-focus/60">
-        <Search size={15} aria-hidden="true" className="shrink-0 text-ink-secondary" />
-        <input
-          data-keys-search
-          type="text"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Escape" || !query) return;
-            event.preventDefault();
-            event.stopPropagation();
-            setQuery("");
-          }}
-          placeholder={t("keys.search.placeholder")}
-          aria-label={t("keys.search.aria")}
-          autoComplete="off"
-          spellCheck={false}
-          className="w-full min-w-0 bg-transparent text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none"
-        />
-      </div>
+      <SearchField query={query} onQuery={setQuery} />
       {sections.length === 0 ? (
         <p data-keys-empty className="px-1 text-[13px] leading-[18px] text-ink-secondary">{t("keys.search.none", { query: query.trim() })}</p>
       ) : sections.map(({ id, rows: sectionRows }) => (
